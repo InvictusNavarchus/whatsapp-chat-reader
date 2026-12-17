@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { DateMapEntry } from '../types';
+import { MIN_SEARCH_LENGTH } from '../utils/search';
 
 export type AppStep = 'UPLOAD' | 'SELECT_IDENTITY' | 'READER';
 export type NavMode = 'search' | 'starred';
@@ -90,12 +91,21 @@ export const useChatStore = create<ChatState>((set) => ({
 	toggleStarred: () =>
 		set((s) => ({ isSearchOpen: false, isStarredOpen: !s.isStarredOpen })),
 	closeAllPanels: () => set({ isSearchOpen: false, isStarredOpen: false }),
-	// Clearing the query also ends search navigation; nothing to step through.
+	// Activate search navigation whenever a searchable query is committed, so
+	// closing the search panel without tapping a match still exposes the
+	// navigator (and its clear button) instead of stranding chat highlights.
 	setSearchQuery: (searchQuery) =>
-		set((s) => ({
-			searchQuery,
-			navMode: !searchQuery && s.navMode === 'search' ? null : s.navMode,
-		})),
+		set((s) => {
+			const hasQuery = searchQuery.trim().length >= MIN_SEARCH_LENGTH;
+			return {
+				searchQuery,
+				navMode: hasQuery
+					? 'search'
+					: s.navMode === 'search'
+						? null
+						: s.navMode,
+			};
+		}),
 	setJumpToIndex: (jumpToIndex) => set({ jumpToIndex }),
 	setNavMode: (navMode) => set({ navMode }),
 	setActiveIndex: (activeIndex) => set({ activeIndex }),
