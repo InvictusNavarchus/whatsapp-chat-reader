@@ -180,7 +180,10 @@ export default function SearchPanel({
 			</div>
 
 			{/* Results panel */}
-			<div ref={resultsRef} className="flex-1 overflow-y-auto scrollbar-thin">
+			<div
+				ref={resultsRef}
+				className="flex-1 overflow-y-auto overscroll-contain scrollbar-thin"
+			>
 				{isLoadingHistory && <HistoryLoadingNotice />}
 				{searchQuery.trim().length < MIN_SEARCH_LENGTH ? (
 					<div className="p-8 text-center text-text-muted">

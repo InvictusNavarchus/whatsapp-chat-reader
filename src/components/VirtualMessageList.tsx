@@ -568,7 +568,7 @@ export default function VirtualMessageList({
 			<div
 				ref={parentRef}
 				onScroll={handleScroll}
-				className="flex-1 overflow-y-auto relative py-4 focus:outline-none scrollbar-thin scrollbar-thumb-neutral-300"
+				className="flex-1 overflow-y-auto overscroll-contain relative py-4 focus:outline-none scrollbar-thin scrollbar-thumb-neutral-300"
 				style={{ overflowAnchor: 'auto' }}
 			>
 				{chunks.map((chunk, index) => {

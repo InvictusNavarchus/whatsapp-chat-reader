@@ -314,7 +314,11 @@ export default function App() {
 	};
 
 	return (
-		<div className="min-h-screen bg-surface-backdrop flex flex-col antialiased selection:bg-brand-surface-hover selection:text-text-brand-hover">
+		<div
+			className={`${
+				!isParsing && step === 'READER' ? 'h-dvh overflow-hidden' : 'min-h-dvh'
+			} bg-surface-backdrop flex flex-col antialiased selection:bg-brand-surface-hover selection:text-text-brand-hover`}
+		>
 			<AnimatePresence mode="wait">
 				{isParsing && (
 					<motion.div

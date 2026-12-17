@@ -51,7 +51,10 @@ export default function StarredPanel({
 			</div>
 
 			{/* Results panel */}
-			<div ref={listRef} className="flex-1 overflow-y-auto scrollbar-thin">
+			<div
+				ref={listRef}
+				className="flex-1 overflow-y-auto overscroll-contain scrollbar-thin"
+			>
 				{isLoadingHistory && <HistoryLoadingNotice />}
 				{starredMessages.length === 0 ? (
 					<div className="p-8 text-center text-text-muted">
