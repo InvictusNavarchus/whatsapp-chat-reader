@@ -28,6 +28,8 @@ import { useStarredMessages } from './hooks/useStarredMessages';
 import { useSearchAndJump } from './hooks/useSearchAndJump';
 import { usePanelHistory } from './hooks/usePanelHistory';
 
+const buildCommit = __BUILD_COMMIT__;
+
 export default function App() {
 	const queryClient = useQueryClient();
 
@@ -560,6 +562,31 @@ export default function App() {
 					</motion.div>
 				)}
 			</AnimatePresence>
+			{!isParsing && step === 'UPLOAD' && (
+				<footer className="px-4 pb-4 text-center text-xs text-text-muted">
+					{buildCommit ? (
+						<>
+							Commit{' '}
+							<a
+								className="font-mono underline underline-offset-2 hover:text-text-primary"
+								href={`https://github.com/InvictusNavarchus/whatsapp-chat-reader/commit/${buildCommit.sha}`}
+								aria-label={`Commit ${buildCommit.sha} on GitHub`}
+							>
+								{buildCommit.sha.slice(0, 7)}
+							</a>
+							{buildCommit.date && (
+								<>
+									{' · '}
+									<time dateTime={buildCommit.date}>{buildCommit.date}</time>
+								</>
+							)}
+							{buildCommit.hasLocalChanges && ' · Local changes'}
+						</>
+					) : (
+						'Commit unavailable'
+					)}
+				</footer>
+			)}
 		</div>
 	);
 }

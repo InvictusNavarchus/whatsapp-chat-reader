@@ -62,3 +62,5 @@ Build the application for production:
 ```bash
 bun run build
 ```
+
+The upload screen footer shows the commit embedded in the build. Its short hash links to the full commit on GitHub, and the commit date appears when Git metadata is available. Local builds with uncommitted changes are marked `Local changes`.
