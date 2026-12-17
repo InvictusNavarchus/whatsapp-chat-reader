@@ -191,9 +191,7 @@ const MessageBubble = memo(function MessageBubble({
 						? 'bg-surface-message-out border border-border-message-out text-text-primary rounded-tr-none'
 						: 'bg-surface-message-in border border-border-message-in text-text-primary rounded-tl-none'
 				} ${
-					isHighlighted
-						? 'ring-4 ring-star-surface scale-[1.01] shadow-md z-10'
-						: ''
+					isHighlighted ? 'ring-4 ring-star scale-[1.01] shadow-md z-10' : ''
 				}`}
 			>
 				<div className="px-3.5 py-2 flex flex-col">
