@@ -1,8 +1,8 @@
-import { useEffect, useCallback, useMemo } from 'react';
 import { useQueries, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useEffect, useMemo } from 'react';
 import { useChatStore } from '../store/useChatStore';
 import type { Message } from '../types';
-import { getChatChunk, DB_CHUNK_SIZE } from '../utils/db';
+import { DB_CHUNK_SIZE, getChatChunk } from '../utils/db';
 
 // Module-level so its identity is stable: useQueries only re-runs `combine`
 // (and returns a new reference) when a query result actually changes.

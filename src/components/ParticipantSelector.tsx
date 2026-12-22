@@ -1,4 +1,4 @@
-import { User, MessageSquare, ArrowRight, BookOpen } from 'lucide-react';
+import { ArrowRight, BookOpen, MessageSquare, User } from 'lucide-react';
 
 interface ParticipantSelectorProps {
 	participants: string[];

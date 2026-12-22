@@ -1,6 +1,6 @@
 import { ChevronDown, ChevronUp, Search, Star, X } from 'lucide-react';
-import type { SearchMatch } from '../types';
 import type { NavMode } from '../store/useChatStore';
+import type { SearchMatch } from '../types';
 
 interface ResultNavigatorProps {
 	mode: NavMode;

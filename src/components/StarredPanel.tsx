@@ -1,8 +1,8 @@
+import { CornerDownRight, Star, X } from 'lucide-react';
 import { useEffect, useRef } from 'react';
-import { Star, X, CornerDownRight } from 'lucide-react';
 import type { SearchMatch } from '../types';
-import HistoryLoadingNotice from './HistoryLoadingNotice';
 import { centerInScrollContainer } from '../utils/scroll';
+import HistoryLoadingNotice from './HistoryLoadingNotice';
 
 interface StarredPanelProps {
 	items: SearchMatch[];

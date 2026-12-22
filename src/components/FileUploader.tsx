@@ -1,23 +1,23 @@
 import {
+	AlertCircle,
+	BookOpen,
+	Check,
+	FileText,
+	History,
+	MessageSquare,
+	Pencil,
+	Trash2,
+	Upload,
+	Users,
+	X,
+} from 'lucide-react';
+import {
 	type ChangeEvent,
 	type DragEvent,
+	Fragment,
 	useRef,
 	useState,
-	Fragment,
 } from 'react';
-import {
-	Upload,
-	FileText,
-	BookOpen,
-	AlertCircle,
-	History,
-	Trash2,
-	Pencil,
-	Check,
-	X,
-	MessageSquare,
-	Users,
-} from 'lucide-react';
 import { SAMPLE_CHAT } from '../utils/sampleChat';
 
 interface SavedChatMetadata {

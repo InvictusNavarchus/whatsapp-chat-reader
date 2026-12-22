@@ -1,26 +1,28 @@
 import {
-	type UIEvent,
-	useEffect,
 	memo,
+	type UIEvent,
+	useCallback,
+	useEffect,
+	useMemo,
 	useRef,
 	useState,
-	useCallback,
-	useMemo,
 } from 'react';
 import { DB_CHUNK_SIZE } from '../utils/db';
+
 // UI render chunk size — tuned for viewport coverage (~2 screens worth of messages).
 // Intentionally separate from DB_CHUNK_SIZE (500) which is an IndexedDB IO concern.
 const RENDER_CHUNK_SIZE = 30;
+
 import {
 	ChevronDown,
-	Image,
-	Film,
-	Music,
 	FileText,
-	Smile,
+	Film,
+	Image,
 	Info,
-	Star,
 	Loader2,
+	Music,
+	Smile,
+	Star,
 } from 'lucide-react';
 import type { Message } from '../types';
 

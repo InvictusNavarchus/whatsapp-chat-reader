@@ -1,5 +1,5 @@
 import { openDB } from 'idb';
-import type { Message, DateMapEntry } from '../types';
+import type { DateMapEntry, Message } from '../types';
 
 export const DB_CHUNK_SIZE = 500;
 

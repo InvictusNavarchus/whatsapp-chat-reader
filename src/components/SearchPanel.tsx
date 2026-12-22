@@ -1,9 +1,9 @@
-import { useState, useMemo, useEffect, useRef } from 'react';
-import { Search, X, MessageSquare, CornerDownRight } from 'lucide-react';
+import { CornerDownRight, MessageSquare, Search, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { SearchMatch } from '../types';
-import HistoryLoadingNotice from './HistoryLoadingNotice';
 import { centerInScrollContainer } from '../utils/scroll';
 import { MIN_SEARCH_LENGTH } from '../utils/search';
+import HistoryLoadingNotice from './HistoryLoadingNotice';
 
 const PAGE_SIZE = 200;
 const SEARCH_DEBOUNCE_MS = 250;

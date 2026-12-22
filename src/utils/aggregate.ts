@@ -1,4 +1,4 @@
-import type { Message, DateMapEntry } from '../types';
+import type { DateMapEntry, Message } from '../types';
 
 export interface SenderStats {
 	participants: string[];

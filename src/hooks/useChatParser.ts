@@ -1,5 +1,5 @@
-import { useState, useCallback } from 'react';
-import type { Message, DateMapEntry } from '../types';
+import { useCallback, useState } from 'react';
+import type { DateMapEntry, Message } from '../types';
 
 interface ParseResult {
 	messages: Message[];

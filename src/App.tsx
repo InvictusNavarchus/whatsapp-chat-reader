@@ -1,32 +1,31 @@
-import { useCallback, useMemo } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
 import { useQueryClient } from '@tanstack/react-query';
+import { Loader2, ShieldCheck } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useCallback, useMemo } from 'react';
+import ChatHeader from './components/ChatHeader';
 import FileUploader from './components/FileUploader';
 import ParticipantSelector from './components/ParticipantSelector';
-import ChatHeader from './components/ChatHeader';
-import VirtualMessageList from './components/VirtualMessageList';
+import ResultNavigator from './components/ResultNavigator';
 import SearchPanel from './components/SearchPanel';
 import StarredPanel from './components/StarredPanel';
-import ResultNavigator from './components/ResultNavigator';
-import { findSearchMatches, findStarredMessages } from './utils/search';
-import type { Message, DateMapEntry } from './types';
-import { Loader2, ShieldCheck } from 'lucide-react';
-import {
-	saveChat,
-	getChatMetadata,
-	getChatMessages,
-	updateChatMetadata,
-	getChatChunk,
-	DB_CHUNK_SIZE,
-} from './utils/db';
-
-import { useChatStore } from './store/useChatStore';
+import VirtualMessageList from './components/VirtualMessageList';
 import { useChatParser } from './hooks/useChatParser';
 import { useChatPersistence } from './hooks/useChatPersistence';
 import { useChunkedMessages } from './hooks/useChunkedMessages';
-import { useStarredMessages } from './hooks/useStarredMessages';
-import { useSearchAndJump } from './hooks/useSearchAndJump';
 import { usePanelHistory } from './hooks/usePanelHistory';
+import { useSearchAndJump } from './hooks/useSearchAndJump';
+import { useStarredMessages } from './hooks/useStarredMessages';
+import { useChatStore } from './store/useChatStore';
+import type { DateMapEntry, Message } from './types';
+import {
+	DB_CHUNK_SIZE,
+	getChatChunk,
+	getChatMessages,
+	getChatMetadata,
+	saveChat,
+	updateChatMetadata,
+} from './utils/db';
+import { findSearchMatches, findStarredMessages } from './utils/search';
 
 const buildCommit = __BUILD_COMMIT__;
 

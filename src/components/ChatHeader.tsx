@@ -1,16 +1,16 @@
-import { useState, useRef, useEffect } from 'react';
 import {
-	Search,
-	Calendar,
-	Users,
-	MessageSquare,
 	ArrowLeft,
-	X,
-	Pencil,
+	Calendar,
 	Check,
+	MessageSquare,
+	Pencil,
+	Search,
 	Star,
+	Users,
+	X,
 } from 'lucide-react';
-import type { Message, DateMapEntry } from '../types';
+import { useEffect, useRef, useState } from 'react';
+import type { DateMapEntry, Message } from '../types';
 
 interface ChatHeaderProps {
 	fileName: string;

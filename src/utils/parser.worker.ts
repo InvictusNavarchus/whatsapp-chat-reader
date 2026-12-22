@@ -1,5 +1,5 @@
-import { parseWhatsAppChat } from './parser';
 import { buildDateMap, computeSenderStats } from './aggregate';
+import { parseWhatsAppChat } from './parser';
 
 self.onmessage = (e: MessageEvent<{ text: string }>) => {
 	try {
