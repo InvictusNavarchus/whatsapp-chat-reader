@@ -8,8 +8,10 @@
 		"build": "vite build",
 		"preview": "bun run build && wrangler dev",
 		"clean": "rm -rf dist server.js",
-		"format": "biome format --write --no-errors-on-unmatched",
+		"format": "biome format --write",
 		"lint": "biome lint",
+		"check": "biome check",
+		"check:fix": "biome check --write",
 		"typecheck": "tsc --noEmit",
 		"deploy": "bun run build && wrangler deploy",
 		"doctor": "bunx react-doctor@latest"
