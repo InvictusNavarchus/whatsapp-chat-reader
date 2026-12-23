@@ -100,8 +100,6 @@ async function restore(file: File) {
         >
             {busy ? 'Restoring…' : 'Restore chat from backup'}
         </button>
-        {#if notice}
-            <p role="status" class="mt-1">{notice}</p>
-        {/if}
+        <p role="status" class={notice ? 'mt-1' : 'sr-only'}>{notice}</p>
     </div>
 {/if}
