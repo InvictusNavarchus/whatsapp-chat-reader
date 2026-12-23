@@ -52,10 +52,11 @@ bun run dev
 
 ### Quality Assurance
 
-Run typechecking, linting, and formatting checks:
+Run typechecking, linting, formatting checks, and tests:
 
 ```bash
 bun run typecheck
+bun run check
 bun test
 ```
 
