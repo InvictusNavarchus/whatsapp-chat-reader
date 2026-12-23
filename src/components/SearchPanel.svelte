@@ -123,6 +123,18 @@ const clearSearch = () => {
 	inputRef?.focus();
 };
 
+const searchStatus = $derived(
+	searchQuery.trim().length < MIN_SEARCH_LENGTH
+		? ''
+		: `${
+				matches.length === 0
+					? isLoadingHistory
+						? `No matches for "${searchQuery}" yet`
+						: `No results for "${searchQuery}"`
+					: `${matches.length} ${matches.length === 1 ? 'match' : 'matches'}`
+			}${isLoadingHistory ? '. Still loading messages, results may be incomplete.' : ''}`,
+);
+
 // For highlighting matched queries in Svelte template
 const searchRegex = $derived(
 	searchQuery ? new RegExp(`(${escapeRegExp(searchQuery)})`, 'gi') : null,
@@ -150,7 +162,7 @@ $effect(() => {
 		<button
 			type="button"
 			aria-label="Close panel" onclick={onClose}
-			class="p-1.5 hover:bg-neutral-100 text-neutral-400 hover:text-neutral-600 rounded-lg transition-colors focus:outline-none touch-manipulation min-h-[36px]"
+			class="p-1.5 hover:bg-neutral-100 text-neutral-400 hover:text-neutral-600 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 touch-manipulation min-h-[36px]"
 		>
 			<X class="w-4 h-4" />
 		</button>
@@ -173,7 +185,8 @@ $effect(() => {
 					<button
 						type="button"
 						onclick={clearSearch}
-						class="absolute right-2.5 top-2.5 p-0.5 hover:bg-neutral-200 rounded-full text-neutral-400 hover:text-neutral-600 transition-colors"
+						aria-label="Clear search"
+						class="absolute right-2.5 top-2.5 p-0.5 hover:bg-neutral-200 rounded-full text-neutral-400 hover:text-neutral-600 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
 					>
 						<X class="w-3.5 h-3.5" />
 					</button>
@@ -181,11 +194,12 @@ $effect(() => {
 			</div>
 			<button
 				type="submit"
-				class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-sans font-medium transition-colors cursor-pointer min-h-[40px] shrink-0"
+				class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-sans font-medium transition-colors cursor-pointer min-h-[40px] shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
 			>
 				Search
 			</button>
 		</form>
+		<p role="status" class="sr-only">{searchStatus}</p>
 		<p class="text-[11px] text-neutral-400 font-sans mt-2">
 			Type at least 2 characters. Matches are highlighted
 			in the conversation.

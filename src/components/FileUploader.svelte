@@ -281,15 +281,9 @@ const submitRename = (
 					{const displayName = $derived(chat.fileName.replace(/\.[^/.]+$/, ''))}
 					{const isEditing = $derived(editingId === chat.id)}
 
-					<!-- svelte-ignore a11y_click_events_have_key_events -->
-					<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-					<!-- svelte-ignore a11y_no_static_element_interactions -->
-					<div
-						onclick={() => onLoadSavedChat(chat.id)}
-						class="group p-4 hover:bg-neutral-50/50 transition-colors flex items-center justify-between gap-4 cursor-pointer"
-					>
-						<div class="min-w-0 flex-1">
-							{#if isEditing}
+					<div class="group hover:bg-neutral-50/50 transition-colors flex items-center justify-between gap-2">
+						{#if isEditing}
+							<div class="min-w-0 flex-1 p-4">
 								<form
 									onsubmit={(e) => submitRename(e, chat)}
 									class="flex items-center gap-2"
@@ -298,7 +292,6 @@ const submitRename = (
 										bind:this={renameInputRef}
 										type="text"
 										bind:value={editNameValue}
-										onclick={(e) => e.stopPropagation()}
 										onblur={() => {
 											// Give click event on confirm button priority
 											setTimeout(() => {
@@ -309,8 +302,7 @@ const submitRename = (
 									/>
 									<button
 										type="submit"
-										onclick={(e) => e.stopPropagation()}
-										class="p-1.5 hover:bg-emerald-50 text-emerald-600 rounded-lg"
+										class="p-1.5 hover:bg-emerald-50 text-emerald-600 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
 										title="Confirm rename"
 									>
 										<Check class="w-4 h-4" />
@@ -318,13 +310,19 @@ const submitRename = (
 									<button
 										type="button"
 										onclick={cancelRename}
-										class="p-1.5 hover:bg-neutral-100 text-neutral-500 rounded-lg"
+										class="p-1.5 hover:bg-neutral-100 text-neutral-500 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
 										title="Cancel"
 									>
 										<X class="w-4 h-4" />
 									</button>
 								</form>
-							{:else}
+							</div>
+						{:else}
+							<button
+								type="button"
+								onclick={() => onLoadSavedChat(chat.id)}
+								class="min-w-0 flex-1 p-4 text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500"
+							>
 								<h4 class="font-sans font-semibold text-neutral-800 text-sm md:text-base leading-tight truncate group-hover:text-emerald-700 transition-colors">
 									{displayName}
 								</h4>
@@ -349,15 +347,13 @@ const submitRename = (
 										</span>
 									{/if}
 								</div>
-							{/if}
-						</div>
+							</button>
 
-						{#if !isEditing}
-							<div class="flex items-center gap-1 shrink-0"><Backup id={chat.id}/>
+							<div class="flex items-center gap-1 shrink-0 pr-4"><Backup id={chat.id}/>
 								<button
 									type="button"
 									onclick={(e) => startRename(e, chat)}
-									class="p-2 text-neutral-400 hover:text-neutral-600 hover:bg-neutral-100 rounded-lg transition-colors focus:outline-none"
+									class="p-2 text-neutral-400 hover:text-neutral-600 hover:bg-neutral-100 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
 									title="Rename chat log"
 								>
 									<Pencil class="w-4 h-4" />
@@ -368,7 +364,7 @@ const submitRename = (
 										e.stopPropagation();
 										onDeleteSavedChat(chat.id);
 									}}
-									class="p-2 text-neutral-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors focus:outline-none"
+									class="p-2 text-neutral-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
 									title="Delete saved chat"
 								>
 									<Trash2 class="w-4 h-4" />

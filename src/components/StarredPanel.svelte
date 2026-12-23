@@ -48,7 +48,7 @@ $effect(() => {
 		<button
 			type="button"
 			aria-label="Close panel" onclick={onClose}
-			class="p-1.5 hover:bg-neutral-100 text-neutral-400 hover:text-neutral-600 rounded-lg transition-colors focus:outline-none touch-manipulation min-h-[36px]"
+			class="p-1.5 hover:bg-neutral-100 text-neutral-400 hover:text-neutral-600 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 touch-manipulation min-h-[36px]"
 		>
 			<X class="w-4 h-4" />
 		</button>
@@ -95,7 +95,7 @@ $effect(() => {
 							<button
 								type="button"
 								data-active={activeIndex===index} onclick={() => onSelectMessage(index)}
-								class="data-[active=true]:bg-emerald-50 text-left w-full cursor-pointer flex-1 flex flex-col gap-1 pr-8 focus:outline-none"
+								class="data-[active=true]:bg-emerald-50 text-left w-full cursor-pointer flex-1 flex flex-col gap-1 pr-8 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
 							>
 								<div class="flex justify-between items-baseline w-full">
 									<span class="font-semibold text-xs text-neutral-700 truncate max-w-[180px]">
@@ -124,7 +124,7 @@ $effect(() => {
 							<button
 								type="button"
 								onclick={() => onToggleStar(message.id)}
-								class="absolute right-4 top-4 p-1.5 hover:bg-neutral-100 text-amber-500 hover:text-neutral-400 rounded-lg transition-colors focus:outline-none"
+								class="absolute right-4 top-4 p-1.5 hover:bg-neutral-100 text-amber-500 hover:text-neutral-400 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
 								title="Unstar message"
 							>
 								<Star class="w-4 h-4 fill-amber-500" />

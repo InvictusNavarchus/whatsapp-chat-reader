@@ -267,7 +267,7 @@ const scrollToBottom = () => {
 						<button
 							type="button"
 							onclick={() => onToggleStarMessage(message.id)}
-							class="-m-2 p-2 rounded transition-all focus:outline-none {
+							class="-m-2 p-2 rounded transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 {
 								isStarred
 									? 'text-amber-500 hover:text-amber-600 scale-100'
 									: 'text-neutral-300 hover:text-amber-500 opacity-0 touch:opacity-100 group-hover/msg:opacity-100 focus:opacity-100 hover:scale-110 cursor-pointer'
@@ -333,6 +333,7 @@ const scrollToBottom = () => {
 	{#if showScrollBottom}
 		<button
 			type="button"
+			aria-label="Scroll to bottom"
 			onclick={scrollToBottom}
 			class="absolute bottom-6 right-6 w-11 h-11 bg-white hover:bg-neutral-50 border border-neutral-100 rounded-full shadow-lg flex items-center justify-center text-neutral-500 hover:text-neutral-700 transition-all active:scale-95 focus:outline-none focus:ring-2 focus:ring-emerald-500 touch-manipulation z-20"
 		>

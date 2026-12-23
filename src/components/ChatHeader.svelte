@@ -197,8 +197,9 @@ onMount(() => {
 							</span>
 							<button
 								type="button"
+								aria-label="Close date picker"
 								onclick={() => isCalendarOpen = false}
-								class="p-1 text-neutral-400 hover:text-neutral-600 rounded"
+								class="p-1 text-neutral-400 hover:text-neutral-600 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
 							>
 								<X class="w-3.5 h-3.5" />
 							</button>
