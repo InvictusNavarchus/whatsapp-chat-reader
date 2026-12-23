@@ -269,7 +269,7 @@ const scrollToBottom = () => {
 							onclick={() => onToggleStarMessage(message.id)}
 							class="-m-2 p-2 rounded transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-ring-brand {
 								isStarred
-									? 'text-text-star hover:text-text-star scale-100'
+									? 'text-star hover:text-text-star scale-100'
 									: 'text-border-strong hover:text-text-star opacity-0 touch:opacity-100 touch:text-text-muted group-hover/msg:opacity-100 focus:opacity-100 hover:scale-110 cursor-pointer'
 							}"
 							title={isStarred ? 'Unstar message' : 'Star message'}
