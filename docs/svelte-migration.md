@@ -1,6 +1,10 @@
 # SvelteKit migration
 
-**Status:** decided, not started. Updated 2026-12-23; recheck versions before starting.
+**Status:** implemented on `feat/sveltekit`. Physical phone verification and cutover are pending.
+
+The branch uses SvelteKit 3.7, TypeScript 7.1 with the Svelte content mapper, and TanStack Svelte Virtual for row measurement. The safety tests landed first on the feature branch. The build writes static files and a CSP with the bootstrap hash to `dist`. The old Statcounter script was blocked by the live policy and has been removed.
+
+For cutover, reopen a saved 100,000-message chat and immediately jump to a date near the end. Repeat the jump and check centring after rows settle and highlight removal after 2.5 seconds. Check width changes, Back, search and starred navigation, backup restore, and missing chunk feedback. The original plan follows.
 
 ## Context
 - The app is a static, client-only React 19 SPA with its data in IndexedDB. It has one page and no server code.
