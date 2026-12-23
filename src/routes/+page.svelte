@@ -44,6 +44,7 @@ let me = $state<string | null>(null);
 
 // Saved chats state
 let savedChats = $state.raw<ChatMetadata[]>([]);
+let savedStatus = $state<'pending' | 'success' | 'error'>('pending');
 let currentChatId = $state<string | null>(null);
 
 // Starred messages state
@@ -85,8 +86,12 @@ const loadSavedChats = () => {
 	listChats()
 		.then((chats) => {
 			savedChats = chats;
+			savedStatus = 'success';
 		})
-		.catch((err) => console.error('Failed to load saved chats:', err));
+		.catch((err) => {
+			console.error('Failed to load saved chats:', err);
+			savedStatus = 'error';
+		});
 };
 
 onMount(() => {
@@ -378,12 +383,21 @@ const handleRenameSavedChat = async (id: string, newName: string) => {
 	}
 };
 
-const handleRenameCurrentChat = (newName: string) => {
-	fileName = newName;
-	if (currentChatId) {
-		updateChatMetadata(currentChatId, { fileName: newName })
-			.then(() => loadSavedChats())
-			.catch((err) => console.error('Failed to rename current chat:', err));
+const handleRenameCurrentChat = async (newName: string) => {
+	const chatId = currentChatId;
+	if (!chatId) {
+		fileName = newName;
+		return;
+	}
+	try {
+		await updateChatMetadata(chatId, { fileName: newName });
+		if (currentChatId === chatId) {
+			fileName = newName;
+		}
+		loadSavedChats();
+	} catch (err) {
+		console.error('Failed to rename current chat:', err);
+		alert('Failed to rename saved chat.');
 	}
 };
 
@@ -495,8 +509,10 @@ const handleJumpToMessage = (index: number) => {
 			transition:fade={{ duration: 200 }}
 			class="flex-1 flex flex-col justify-center py-6"
 		>
-			<FileUploader onRestore={loadSavedChats}
+			<FileUploader
+				onRestore={loadSavedChats}
 				onChatLoaded={handleChatLoaded}
+				savedStatus={savedStatus}
 				savedChats={savedChats}
 				onLoadSavedChat={handleLoadSavedChat}
 				onDeleteSavedChat={handleDeleteSavedChat}

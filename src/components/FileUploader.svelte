@@ -30,6 +30,7 @@ interface SavedChatMetadata {
 interface Props {
 	onRestore: () => void;
 	onChatLoaded: (text: string, fileName: string) => void;
+	savedStatus: 'pending' | 'success' | 'error';
 	savedChats: SavedChatMetadata[];
 	onLoadSavedChat: (id: string) => void;
 	onDeleteSavedChat: (id: string) => void;
@@ -39,6 +40,7 @@ interface Props {
 let {
 	onRestore,
 	onChatLoaded,
+	savedStatus,
 	savedChats,
 	onLoadSavedChat,
 	onDeleteSavedChat,
@@ -250,7 +252,25 @@ const submitRename = (
 
 	<!-- Saved Chats List -->
 	<Backup {onRestore}/><StorageStatus chatCount={savedChats.length}/>
-{#if savedChats.length > 0}
+	{#if savedStatus === 'pending'}
+		<p class="mt-6 text-sm text-text-secondary">Loading saved chats…</p>
+	{/if}
+	{#if savedStatus === 'error'}
+		<div
+			role="alert"
+			class="mt-6 text-sm text-text-error bg-error-surface p-4 rounded-xl"
+		>
+			Couldn’t read saved chats. Your data may still be here.{' '}
+			<button
+				type="button"
+				class="underline focus:outline-none focus-visible:ring-2 focus-visible:ring-ring-brand rounded"
+				onclick={() => window.location.reload()}
+			>
+				Reload and retry
+			</button>
+		</div>
+	{/if}
+	{#if savedChats.length > 0}
 		<div class="mt-10 w-full">
 			<h3 class="font-sans font-semibold text-neutral-800 text-sm md:text-base mb-4 flex items-center gap-2">
 				<History class="w-4 h-4 text-emerald-600" />
