@@ -160,7 +160,7 @@ const scrollToBottom = () => {
 		<span class="whitespace-pre-wrap">
 			{#each parts as part, i (`${i}-${part}`)}
 				{#if part.toLowerCase() === search.toLowerCase()}
-					<mark class="bg-amber-100 text-amber-900 rounded-[2px] font-medium px-0.5">
+					<mark class="bg-star-surface-strong text-text-star-strong rounded-[2px] font-medium px-0.5">
 						{part}
 					</mark>
 				{:else}
@@ -172,22 +172,22 @@ const scrollToBottom = () => {
 {/snippet}
 
 {#snippet MediaAttachmentSnippet(type: Message['attachmentType'], content: string)}
-	<div class="flex items-center gap-3 bg-neutral-50/80 border border-neutral-100 rounded-lg p-2.5 my-1.5 max-w-[260px] md:max-w-[320px]">
-		<div class="p-2 bg-white rounded-md shadow-sm shrink-0">
+	<div class="flex items-center gap-3 bg-surface-hover/80 border border-border-subtle rounded-lg p-2.5 my-1.5 max-w-[260px] md:max-w-[320px]">
+		<div class="p-2 bg-surface rounded-md shadow-sm shrink-0">
 			{#if type === 'image'}
-				<Image class="w-5 h-5 text-emerald-600" />
+				<Image class="w-5 h-5 text-text-brand" />
 			{:else if type === 'video'}
-				<Film class="w-5 h-5 text-indigo-600" />
+				<Film class="w-5 h-5 text-text-video" />
 			{:else if type === 'audio'}
-				<Music class="w-5 h-5 text-amber-600" />
+				<Music class="w-5 h-5 text-text-star" />
 			{:else if type === 'sticker'}
-				<Smile class="w-5 h-5 text-pink-600" />
+				<Smile class="w-5 h-5 text-text-sticker" />
 			{:else}
-				<FileText class="w-5 h-5 text-blue-600" />
+				<FileText class="w-5 h-5 text-text-document" />
 			{/if}
 		</div>
 		<div class="min-w-0">
-			<p class="font-sans font-medium text-xs text-neutral-800">
+			<p class="font-sans font-medium text-xs text-text-primary">
 				{#if type === 'image'}
 					Photo
 				{:else if type === 'video'}
@@ -200,7 +200,7 @@ const scrollToBottom = () => {
 					Document
 				{/if}
 			</p>
-			<p class="font-sans text-[11px] text-neutral-400 truncate">
+			<p class="font-sans text-[11px] text-text-muted truncate">
 				{content}
 			</p>
 		</div>
@@ -212,14 +212,14 @@ const scrollToBottom = () => {
 
 	{#if isSystem}
 		<div
-			class="{isHighlighted ? 'ring-4' : ''} w-full flex justify-center my-1.5 focus:outline-none ring-amber-400 transition-shadow"
+			class="{isHighlighted ? 'ring-4' : ''} w-full flex justify-center my-1.5 focus:outline-none ring-star transition-shadow"
 			id="message-{message.id}"
 		>
-			<div class="max-w-[85%] bg-white/70 border border-neutral-100 text-neutral-500 font-sans text-[11px] md:text-xs py-1 px-3 rounded-lg shadow-sm text-center flex items-center gap-1.5 leading-relaxed">
-				<Info class="w-3.5 h-3.5 text-neutral-400 shrink-0" />
+			<div class="max-w-[85%] bg-surface/70 border border-border-subtle text-text-tertiary font-sans text-[11px] md:text-xs py-1 px-3 rounded-lg shadow-sm text-center flex items-center gap-1.5 leading-relaxed">
+				<Info class="w-3.5 h-3.5 text-text-muted shrink-0" />
 				<span>{message.content}</span>
 				{#if message.formattedTime}
-					<span class="text-[9px] text-neutral-400 font-mono shrink-0 ml-1">
+					<span class="text-[9px] text-text-muted font-mono shrink-0 ml-1">
 						({message.formattedTime})
 					</span>
 				{/if}
@@ -233,11 +233,11 @@ const scrollToBottom = () => {
 			<div
 				class="max-w-[82%] md:max-w-[72%] rounded-2xl relative shadow-sm transition-all duration-500 {
 					isMe
-						? 'bg-[#d9fdd3] border border-[#d1f4cb] text-[#111b21] rounded-tr-none'
-						: 'bg-white border border-neutral-100 text-[#111b21] rounded-tl-none'
+						? 'bg-surface-message-out border border-border-message-out text-text-primary rounded-tr-none'
+						: 'bg-surface-message-in border border-border-message-in text-text-primary rounded-tl-none'
 				} {
 					isHighlighted
-						? 'ring-4 ring-amber-400 scale-[1.01] shadow-md z-10'
+						? 'ring-4 ring-star scale-[1.01] shadow-md z-10'
 						: ''
 				}"
 			>
@@ -263,19 +263,19 @@ const scrollToBottom = () => {
 					{/if}
 
 					<!-- Timestamp Footer -->
-					<div class="text-[10px] text-neutral-400 font-mono text-right mt-1 self-end leading-none select-none flex items-center gap-1.5 min-h-[16px]">
+					<div class="text-[10px] text-text-muted font-mono text-right mt-1 self-end leading-none select-none flex items-center gap-1.5 min-h-[16px]">
 						<button
 							type="button"
 							onclick={() => onToggleStarMessage(message.id)}
-							class="-m-2 p-2 rounded transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 {
+							class="-m-2 p-2 rounded transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-ring-brand {
 								isStarred
-									? 'text-amber-500 hover:text-amber-600 scale-100'
-									: 'text-neutral-300 hover:text-amber-500 opacity-0 touch:opacity-100 group-hover/msg:opacity-100 focus:opacity-100 hover:scale-110 cursor-pointer'
+									? 'text-text-star hover:text-text-star scale-100'
+									: 'text-border-strong hover:text-text-star opacity-0 touch:opacity-100 touch:text-text-muted group-hover/msg:opacity-100 focus:opacity-100 hover:scale-110 cursor-pointer'
 							}"
 							title={isStarred ? 'Unstar message' : 'Star message'}
 						>
 							<Star
-								class="w-3.5 h-3.5 {isStarred ? 'fill-amber-500' : ''}"
+								class="w-3.5 h-3.5 {isStarred ? 'fill-star' : ''}"
 							/>
 						</button>
 						{#if message.isEdited}
@@ -289,7 +289,7 @@ const scrollToBottom = () => {
 	{/if}
 {/snippet}
 
-<div class="relative flex-1 bg-[#efeae2] overflow-hidden flex flex-col h-full">
+<div class="relative flex-1 bg-surface-canvas overflow-hidden flex flex-col h-full">
 	<!-- Decorative WhatsApp Background Pattern overlay -->
 	<div
 		class="absolute inset-0 opacity-[0.06] pointer-events-none"
@@ -335,7 +335,7 @@ const scrollToBottom = () => {
 			type="button"
 			aria-label="Scroll to bottom"
 			onclick={scrollToBottom}
-			class="absolute bottom-6 right-6 w-11 h-11 bg-white hover:bg-neutral-50 border border-neutral-100 rounded-full shadow-lg flex items-center justify-center text-neutral-500 hover:text-neutral-700 transition-all active:scale-95 focus:outline-none focus:ring-2 focus:ring-emerald-500 touch-manipulation z-20"
+			class="absolute bottom-6 right-6 w-11 h-11 bg-surface hover:bg-surface-hover border border-border-subtle rounded-full shadow-lg flex items-center justify-center text-text-tertiary hover:text-text-primary transition-all active:scale-95 focus:outline-none focus:ring-2 focus:ring-ring-brand touch-manipulation z-20"
 		>
 			<ChevronDown class="w-5 h-5 animate-bounce" />
 		</button>

@@ -180,10 +180,10 @@ const submitRename = (
 	class="w-full max-w-2xl mx-auto px-4 py-8 md:py-16 flex flex-col items-center"
 >
 	<div class="text-center mb-8">
-		<h1 class="font-display text-4xl font-semibold tracking-tight text-neutral-900 mb-3">
+		<h1 class="font-display text-4xl font-semibold tracking-tight text-text-primary mb-3">
 			WhatsApp Chat Reader
 		</h1>
-		<p class="text-neutral-500 font-sans max-w-md mx-auto text-sm md:text-base leading-relaxed">
+		<p class="text-text-tertiary font-sans max-w-md mx-auto text-sm md:text-base leading-relaxed">
 			An offline-first, blazing-fast reader designed to render, search, and
 			navigate large exported WhatsApp chat logs beautifully.
 		</p>
@@ -197,10 +197,10 @@ const submitRename = (
 		ondragleave={onDragLeave}
 		ondrop={onDrop}
 		onclick={() => fileInputRef?.click()}
-		class="w-full bg-white rounded-2xl border-2 border-dashed p-8 md:p-12 text-center cursor-pointer transition-all duration-200 shadow-sm flex flex-col items-center justify-center min-h-[200px] relative overflow-hidden focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 {
+		class="w-full bg-surface rounded-2xl border-2 border-dashed p-8 md:p-12 text-center cursor-pointer transition-all duration-200 shadow-sm flex flex-col items-center justify-center min-h-[200px] relative overflow-hidden focus:outline-none focus:ring-2 focus:ring-ring-brand focus:ring-offset-2 {
 			isDragging
-				? 'border-emerald-500 bg-emerald-50/40 scale-[0.99]'
-				: 'border-neutral-200 hover:border-neutral-300 hover:bg-neutral-50/50'
+				? 'border-border-brand bg-brand-surface/40 scale-[0.99]'
+				: 'border-border-base hover:border-border-strong hover:bg-surface-hover/50'
 		}"
 	>
 		<input
@@ -212,27 +212,27 @@ const submitRename = (
 		/>
 
 		<span
-			class="p-4 rounded-full mb-4 transition-colors inline-flex {isDragging ? 'bg-emerald-100 text-emerald-600' : 'bg-neutral-50 text-neutral-400 group-hover:bg-neutral-100'}"
+			class="p-4 rounded-full mb-4 transition-colors inline-flex {isDragging ? 'bg-brand-surface-hover text-text-brand' : 'bg-surface-hover text-text-muted group-hover:bg-surface-active'}"
 		>
 			<Upload class="w-8 h-8" />
 		</span>
 
-		<span class="font-sans font-medium text-neutral-800 text-base mb-1 block">
+		<span class="font-sans font-medium text-text-primary text-base mb-1 block">
 			{isDragging
 				? 'Drop your chat file here!'
 				: 'Drag & drop your chat .txt file here'}
 		</span>
-		<span class="font-sans text-neutral-400 text-xs md:text-sm mb-4 block">
+		<span class="font-sans text-text-muted text-xs md:text-sm mb-4 block">
 			or click to browse your local files
 		</span>
 
-		<span class="px-3 py-1 bg-neutral-100 text-neutral-600 font-mono text-[10px] uppercase tracking-wider rounded-md font-semibold inline-block">
+		<span class="px-3 py-1 bg-surface-active text-text-secondary font-mono text-[10px] uppercase tracking-wider rounded-md font-semibold inline-block">
 			Supports iOS & Android formats
 		</span>
 	</button>
 
 	{#if error}
-		<div class="mt-4 flex items-center gap-2 text-red-600 bg-red-50 px-4 py-3 rounded-xl border border-red-100 text-sm max-w-full">
+		<div class="mt-4 flex items-center gap-2 text-text-error bg-error-surface px-4 py-3 rounded-xl border border-border-error text-sm max-w-full">
 			<AlertCircle class="w-4 h-4 shrink-0" />
 			<p class="font-sans">{error}</p>
 		</div>
@@ -243,7 +243,7 @@ const submitRename = (
 		<button
 			type="button"
 			onclick={loadDemo}
-			class="flex items-center gap-2 px-5 py-2.5 bg-neutral-900 hover:bg-neutral-800 text-white rounded-xl font-sans font-medium text-sm transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-neutral-950 focus:ring-offset-2 touch-manipulation min-h-[44px]"
+			class="flex items-center gap-2 px-5 py-2.5 bg-text-primary hover:bg-text-secondary text-text-inverse rounded-xl font-sans font-medium text-sm transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-text-primary focus:ring-offset-2 touch-manipulation min-h-[44px]"
 		>
 			<BookOpen class="w-4 h-4" />
 			Load Sample Weekend Chat
@@ -272,16 +272,16 @@ const submitRename = (
 	{/if}
 	{#if savedChats.length > 0}
 		<div class="mt-10 w-full">
-			<h3 class="font-sans font-semibold text-neutral-800 text-sm md:text-base mb-4 flex items-center gap-2">
-				<History class="w-4 h-4 text-emerald-600" />
+			<h3 class="font-sans font-semibold text-text-primary text-sm md:text-base mb-4 flex items-center gap-2">
+				<History class="w-4 h-4 text-text-brand" />
 				Recently Read Chats
 			</h3>
-			<div class="bg-white rounded-2xl border border-neutral-200/60 shadow-sm divide-y divide-neutral-100 overflow-hidden w-full">
+			<div class="bg-surface rounded-2xl border border-border-base/60 shadow-sm divide-y divide-border-subtle overflow-hidden w-full">
 				{#each savedChats as chat (chat.id)}
 					{const displayName = $derived(chat.fileName.replace(/\.[^/.]+$/, ''))}
 					{const isEditing = $derived(editingId === chat.id)}
 
-					<div class="group hover:bg-neutral-50/50 transition-colors flex items-center justify-between gap-2">
+					<div class="group hover:bg-surface-hover/50 transition-colors flex items-center justify-between gap-2">
 						{#if isEditing}
 							<div class="min-w-0 flex-1 p-4">
 								<form
@@ -298,11 +298,11 @@ const submitRename = (
 												if (editingId === chat.id) cancelRename();
 											}, 200);
 										}}
-										class="font-sans font-semibold text-neutral-800 text-sm md:text-base leading-tight bg-neutral-50 border border-neutral-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 w-full max-w-xs"
+										class="font-sans font-semibold text-text-primary text-sm md:text-base leading-tight bg-surface-hover border border-border-strong rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-ring-brand focus:border-border-brand w-full max-w-xs"
 									/>
 									<button
 										type="submit"
-										class="p-1.5 hover:bg-emerald-50 text-emerald-600 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+										class="p-1.5 hover:bg-brand-surface text-text-brand rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-ring-brand"
 										title="Confirm rename"
 									>
 										<Check class="w-4 h-4" />
@@ -310,7 +310,7 @@ const submitRename = (
 									<button
 										type="button"
 										onclick={cancelRename}
-										class="p-1.5 hover:bg-neutral-100 text-neutral-500 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+										class="p-1.5 hover:bg-surface-active text-text-tertiary rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-ring-brand"
 										title="Cancel"
 									>
 										<X class="w-4 h-4" />
@@ -321,12 +321,12 @@ const submitRename = (
 							<button
 								type="button"
 								onclick={() => onLoadSavedChat(chat.id)}
-								class="min-w-0 flex-1 p-4 text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500"
+								class="min-w-0 flex-1 p-4 text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring-brand"
 							>
-								<h4 class="font-sans font-semibold text-neutral-800 text-sm md:text-base leading-tight truncate group-hover:text-emerald-700 transition-colors">
+								<h4 class="font-sans font-semibold text-text-primary text-sm md:text-base leading-tight truncate group-hover:text-text-brand-hover transition-colors">
 									{displayName}
 								</h4>
-								<div class="text-neutral-400 font-sans text-xs flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5">
+								<div class="text-text-muted font-sans text-xs flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5">
 									<span class="flex items-center gap-1">
 										<Users class="w-3.5 h-3.5" />
 										{chat.participants.length}
@@ -342,7 +342,7 @@ const submitRename = (
 									</span>
 									{#if chat.me}
 										<span>•</span>
-										<span class="text-emerald-600/80 font-medium">
+										<span class="text-text-brand/80 font-medium">
 											Me: {chat.me}
 										</span>
 									{/if}
@@ -353,7 +353,7 @@ const submitRename = (
 								<button
 									type="button"
 									onclick={(e) => startRename(e, chat)}
-									class="p-2 text-neutral-400 hover:text-neutral-600 hover:bg-neutral-100 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+									class="p-2 text-text-muted hover:text-text-secondary hover:bg-surface-active rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring-brand"
 									title="Rename chat log"
 								>
 									<Pencil class="w-4 h-4" />
@@ -364,7 +364,7 @@ const submitRename = (
 										e.stopPropagation();
 										onDeleteSavedChat(chat.id);
 									}}
-									class="p-2 text-neutral-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+									class="p-2 text-text-muted hover:text-text-error hover:bg-error-surface rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring-brand"
 									title="Delete saved chat"
 								>
 									<Trash2 class="w-4 h-4" />
@@ -378,14 +378,14 @@ const submitRename = (
 	{/if}
 
 	<!-- Instructions Card -->
-	<div class="mt-10 w-full bg-neutral-50 rounded-2xl p-6 md:p-8 border border-neutral-100">
-		<h3 class="font-sans font-semibold text-neutral-800 text-sm md:text-base mb-4 flex items-center gap-2">
-			<FileText class="w-4 h-4 text-emerald-600" />
+	<div class="mt-10 w-full bg-surface-hover rounded-2xl p-6 md:p-8 border border-border-subtle">
+		<h3 class="font-sans font-semibold text-text-primary text-sm md:text-base mb-4 flex items-center gap-2">
+			<FileText class="w-4 h-4 text-text-brand" />
 			How to export your chat from WhatsApp:
 		</h3>
-		<div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs md:text-sm text-neutral-600">
+		<div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs md:text-sm text-text-secondary">
 			<div>
-				<h4 class="font-sans font-medium text-neutral-800 mb-1.5">
+				<h4 class="font-sans font-medium text-text-primary mb-1.5">
 					For iOS (iPhone)
 				</h4>
 				<ol class="list-decimal list-inside space-y-1 font-sans leading-relaxed">
@@ -400,7 +400,7 @@ const submitRename = (
 					</li>
 					<li>
 						Save the exported{' '}
-						<code class="font-mono bg-neutral-100 px-1 rounded">
+						<code class="font-mono bg-surface-active px-1 rounded">
 							_chat.txt
 						</code>{' '}
 						file.
@@ -408,7 +408,7 @@ const submitRename = (
 				</ol>
 			</div>
 			<div>
-				<h4 class="font-sans font-medium text-neutral-800 mb-1.5">
+				<h4 class="font-sans font-medium text-text-primary mb-1.5">
 					For Android
 				</h4>
 				<ol class="list-decimal list-inside space-y-1 font-sans leading-relaxed">
@@ -422,7 +422,7 @@ const submitRename = (
 					</li>
 					<li>
 						Save the exported{' '}
-						<code class="font-mono bg-neutral-100 px-1 rounded">
+						<code class="font-mono bg-surface-active px-1 rounded">
 							WhatsApp Chat with ....txt
 						</code>{' '}
 						file.
@@ -430,9 +430,9 @@ const submitRename = (
 				</ol>
 			</div>
 		</div>
-		<div class="mt-6 pt-4 border-t border-neutral-100 flex items-start gap-2.5">
-			<AlertCircle class="w-4 h-4 text-neutral-400 shrink-0 mt-0.5" />
-			<p class="font-sans text-xs text-neutral-400 leading-relaxed">
+		<div class="mt-6 pt-4 border-t border-border-subtle flex items-start gap-2.5">
+			<AlertCircle class="w-4 h-4 text-text-muted shrink-0 mt-0.5" />
+			<p class="font-sans text-xs text-text-muted leading-relaxed">
 				<strong>Security & Privacy:</strong> This reader is 100%
 				offline-first. Your uploaded chat file is parsed completely inside
 				your local browser. No data, text, or file content is ever
