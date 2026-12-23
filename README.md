@@ -14,6 +14,10 @@ A private, local-first web application to read, search, and analyze your exporte
 - 📊 **Participant Stats**: Visual breakdown of participant message counts and activity.
 - 🍏🤖 **Cross-Format Support**: Works seamlessly with standard WhatsApp exports from both iOS and Android.
 
+## Browser storage
+
+Chats stay in the current browser profile on this site. The upload screen estimates storage use for the whole site. Choose **Request persistent storage** where available to protect chats from automatic removal under storage pressure. The browser can decline. Clearing site data still deletes chats, so keep your original exports.
+
 ## 🛠️ Tech Stack
 
 - **Framework**: React 19 + TypeScript

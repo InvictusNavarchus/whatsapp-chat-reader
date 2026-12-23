@@ -19,6 +19,7 @@ import {
 	useState,
 } from 'react';
 import { SAMPLE_CHAT } from '../utils/sampleChat';
+import StorageStatus from './StorageStatus';
 
 interface SavedChatMetadata {
 	id: string;
@@ -234,6 +235,7 @@ export default function FileUploader({
 				</button>
 			</div>
 
+			<StorageStatus chatCount={savedChats.length} />
 			{savedStatus === 'pending' && (
 				<p className="mt-6 text-sm text-text-secondary">Loading saved chats…</p>
 			)}
