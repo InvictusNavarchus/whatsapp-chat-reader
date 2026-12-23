@@ -1,5 +1,13 @@
 <script lang="ts">
-import { Loader2, ShieldCheck } from '@lucide/svelte';
+import {
+	ChevronDown,
+	ChevronUp,
+	Loader2,
+	Search,
+	ShieldCheck,
+	Star,
+	X,
+} from '@lucide/svelte';
 import { onMount } from 'svelte';
 import { SvelteSet } from 'svelte/reactivity';
 import { fade, fly } from 'svelte/transition';
@@ -520,7 +528,27 @@ const handleJumpToMessage = (index: number) => {
 				onRenameSavedChat={handleRenameSavedChat}
 			/>
 		</div>
-	{#if buildCommit}<footer class="text-center text-sm"><a href={`https://github.com/InvictusNavarchus/whatsapp-chat-reader/commit/${buildCommit.sha}`}>{buildCommit.sha.slice(0,7)}</a> {buildCommit.date??''} {buildCommit.hasLocalChanges?'· Local changes':''}</footer>{/if}
+		<footer class="px-4 pb-4 text-center text-xs text-text-muted">
+			{#if buildCommit}
+				Commit{' '}
+				<a
+					class="font-mono underline underline-offset-2 hover:text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-ring-brand rounded"
+					href={`https://github.com/InvictusNavarchus/whatsapp-chat-reader/commit/${buildCommit.sha}`}
+					aria-label={`Commit ${buildCommit.sha} on GitHub`}
+				>
+					{buildCommit.sha.slice(0, 7)}
+				</a>
+				{#if buildCommit.date}
+					{' · '}
+					<time datetime={buildCommit.date}>{buildCommit.date}</time>
+				{/if}
+				{#if buildCommit.hasLocalChanges}
+					{' · Local changes'}
+				{/if}
+			{:else}
+				Commit unavailable
+			{/if}
+		</footer>
  {:else if step === 'SELECT_IDENTITY'}
 		<div
 			transition:fade={{ duration: 200 }}
@@ -561,7 +589,11 @@ const handleJumpToMessage = (index: number) => {
 				}}
 			/>
 
-			{#if chunks && !chunks.complete}<p role="status">{chunks.failed?'Some message history could not be loaded.':'Loading message history…'}</p>{/if}
+			{#if chunks?.failed}
+				<p role="alert" class="bg-error-surface text-text-error text-sm p-3">
+					Some messages could not be read. Reload the page and reopen this chat.
+				</p>
+			{/if}
 <!-- Chat Area Content Workspace -->
 			<div class="flex-1 flex flex-row overflow-hidden relative justify-center items-stretch">
 				{#if isConversationReady}
@@ -628,16 +660,64 @@ else if(navMode==='search')navMode=null;
 					</div>
 				{/if}
 			</div>
-{#if navMode && results.length && !page.state.panel}
-<nav class="flex gap-3 p-2 border-t border-border-base items-center" aria-label="Result navigation">
-    <button class="flex-1 truncate text-left min-h-11" title="Show all results" onclick={()=>navMode && togglePanel(navMode)}>
-        {navMode==='search'?searchQuery:'Starred'}
-        {position>=0?`${position+1} / `:''}{results.length}
-    </button>
-    <button class="disabled:opacity-35 min-h-11" disabled={!prev} onclick={()=>prev && handleJumpToMessage(prev.index)}>Previous</button>
-    <button class="disabled:opacity-35 min-h-11" disabled={!next} onclick={()=>next && handleJumpToMessage(next.index)}>Next</button>
-    <button class="min-h-11" onclick={()=>{if(navMode==='search')searchQuery='';navMode=null}}>Close</button>
-</nav>{/if}
+			{#if navMode && results.length && !page.state.panel}
+				<nav
+					class="shrink-0 border-t border-border-base bg-surface px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] flex items-center gap-1 font-sans z-30"
+					aria-label="Result navigation"
+				>
+					<button
+						type="button"
+						class="flex-1 min-w-0 min-h-[40px] flex items-center gap-2 px-2 rounded-lg hover:bg-surface-active active:bg-surface-active transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring-brand text-left touch-manipulation"
+						title="Show all results"
+						onclick={() => navMode && togglePanel(navMode)}
+					>
+						{#if navMode === 'starred'}
+							<Star class="w-4 h-4 shrink-0 text-text-star fill-star" />
+						{:else}
+							<Search class="w-4 h-4 shrink-0 text-text-tertiary" />
+						{/if}
+						<span class="text-sm font-medium text-text-primary truncate">
+							{navMode === 'search' ? `"${searchQuery}"` : 'Starred'}
+						</span>
+						<span class="ml-auto pl-1 text-xs font-mono text-text-muted shrink-0">
+							{position >= 0
+								? `${position + 1} / ${results.length}`
+								: `${results.length}`}
+						</span>
+					</button>
+					<button
+						type="button"
+						class="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-text-tertiary hover:bg-surface-active hover:text-text-primary active:bg-surface-active disabled:opacity-35 disabled:pointer-events-none transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring-brand touch-manipulation"
+						disabled={!prev}
+						onclick={() => prev && handleJumpToMessage(prev.index)}
+						aria-label="Previous (older) result"
+					>
+						<ChevronUp class="w-5 h-5" />
+					</button>
+					<button
+						type="button"
+						class="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-text-tertiary hover:bg-surface-active hover:text-text-primary active:bg-surface-active disabled:opacity-35 disabled:pointer-events-none transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring-brand touch-manipulation"
+						disabled={!next}
+						onclick={() => next && handleJumpToMessage(next.index)}
+						aria-label="Next (newer) result"
+					>
+						<ChevronDown class="w-5 h-5" />
+					</button>
+					<button
+						type="button"
+						class="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-text-tertiary hover:bg-surface-active hover:text-text-primary active:bg-surface-active disabled:opacity-35 disabled:pointer-events-none transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring-brand touch-manipulation"
+						onclick={() => {
+							if (navMode === 'search') searchQuery = '';
+							navMode = null;
+						}}
+						aria-label={navMode === 'search'
+							? 'Clear search'
+							: 'Stop browsing starred'}
+					>
+						<X class="w-5 h-5" />
+					</button>
+				</nav>
+			{/if}
 		</div>
 	{/if}
 </div>

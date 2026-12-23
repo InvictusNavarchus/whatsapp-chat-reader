@@ -139,7 +139,7 @@ onMount(() => {
 							editValue = displayName;
 							isEditingName = true;
 						}}
-						class="p-1 hover:bg-neutral-100 rounded text-neutral-400 hover:text-neutral-600 opacity-0 group-hover/title:opacity-100 focus:opacity-100 transition-opacity focus:outline-none"
+						class="p-1.5 -m-0.5 hover:bg-neutral-100 rounded text-neutral-400 hover:text-neutral-600 opacity-0 group-hover/title:opacity-100 focus:opacity-100 touch:opacity-100 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-ring-brand"
 						title="Rename chat log"
 					>
 						<Pencil class="w-3.5 h-3.5" />

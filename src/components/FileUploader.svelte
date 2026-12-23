@@ -250,8 +250,8 @@ const submitRename = (
 		</button>
 	</div>
 
-	<!-- Saved Chats List -->
-	<Backup {onRestore}/><StorageStatus chatCount={savedChats.length}/>
+	<StorageStatus chatCount={savedChats.length} />
+	<Backup {onRestore} />
 	{#if savedStatus === 'pending'}
 		<p class="mt-6 text-sm text-text-secondary">Loading saved chats…</p>
 	{/if}

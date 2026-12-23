@@ -36,22 +36,29 @@ async function download(chatId: string) {
 }
 async function restore(file: File) {
 	busy = true;
+	notice = '';
 	try {
 		const chat = decodeBackup(await file.text());
-		await saveChat(
-			chat.fileName,
-			chat.messages,
-			chat.dateMap,
-			chat.participants,
-			chat.senderCounts,
-			chat.me,
-			undefined,
-			chat.starredMessageIds,
-		);
-		onRestore?.();
-		notice = 'Restored a new copy.';
+		try {
+			await saveChat(
+				chat.fileName,
+				chat.messages,
+				chat.dateMap,
+				chat.participants,
+				chat.senderCounts,
+				chat.me,
+				undefined,
+				chat.starredMessageIds,
+			);
+			onRestore?.();
+			notice = 'Restored a new copy. Existing chats are unchanged.';
+		} catch {
+			notice =
+				'Couldn’t save the restored chat. Check available storage and site permissions.';
+		}
 	} catch {
-		notice = 'Restore failed. Check the backup and available storage.';
+		notice =
+			'Couldn’t read this backup. Choose a valid Chat Reader JSON backup.';
 	} finally {
 		busy = false;
 	}
@@ -62,30 +69,39 @@ async function restore(file: File) {
         type="button"
         aria-label="Download chat backup"
         title="Download chat backup"
-        class="p-2 text-text-brand"
+        class="p-2 text-text-brand hover:bg-surface-active rounded-lg disabled:opacity-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring-brand"
         disabled={busy}
         onclick={(event) => {
             event.stopPropagation();
             if (id) void download(id);
         }}
     >
-        <Download size={16}/>
+        <Download class="w-4 h-4"/>
     </button>
 {:else}
-    <input
-        hidden
-        type="file"
-        accept=".json,application/json"
-        bind:this={input}
-        onchange={() => {
-            if (!input) return;
-            const file = input.files?.[0];
-            input.value = '';
-            if (file) void restore(file);
-        }}
-    />
-    <button class="underline min-h-11" disabled={busy} onclick={() => input?.click()}>
-        {busy ? 'Restoring…' : 'Restore chat from backup'}
-    </button>
-    <p role="status">{notice}</p>
+    <div class="mt-2 w-full text-sm text-text-secondary">
+        <input
+            hidden
+            type="file"
+            accept=".json,application/json"
+            bind:this={input}
+            onchange={() => {
+                if (!input) return;
+                const file = input.files?.[0];
+                input.value = '';
+                if (file) void restore(file);
+            }}
+        />
+        <button
+            type="button"
+            class="text-text-brand underline font-medium min-h-11 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring-brand rounded"
+            disabled={busy}
+            onclick={() => input?.click()}
+        >
+            {busy ? 'Restoring…' : 'Restore chat from backup'}
+        </button>
+        {#if notice}
+            <p role="status" class="mt-1">{notice}</p>
+        {/if}
+    </div>
 {/if}
