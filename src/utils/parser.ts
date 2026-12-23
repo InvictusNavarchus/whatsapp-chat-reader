@@ -103,20 +103,26 @@ function parseDate(
 	}
 }
 
+// Module-level because constructing a formatter costs far more than using one,
+// and toLocaleTimeString/toLocaleDateString redo that setup on every call. Per
+// message, that setup was nearly all of the parse time.
+const timeFormatter = new Intl.DateTimeFormat([], {
+	hour: '2-digit',
+	minute: '2-digit',
+	hour12: true,
+});
+const shortDateFormatter = new Intl.DateTimeFormat([], {
+	month: 'short',
+	day: 'numeric',
+});
+
 export function finalizeMessage(msg: Message): Message {
 	msg.contentLower = msg.content.toLowerCase();
 
 	if (msg.timestamp) {
 		try {
-			msg.formattedTime = msg.timestamp.toLocaleTimeString([], {
-				hour: '2-digit',
-				minute: '2-digit',
-				hour12: true,
-			});
-			msg.formattedDateShort = msg.timestamp.toLocaleDateString([], {
-				month: 'short',
-				day: 'numeric',
-			});
+			msg.formattedTime = timeFormatter.format(msg.timestamp);
+			msg.formattedDateShort = shortDateFormatter.format(msg.timestamp);
 		} catch {
 			msg.formattedTime = '';
 			msg.formattedDateShort = '';
