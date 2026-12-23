@@ -1,5 +1,5 @@
 <script lang="ts">
-import { CornerDownRight, Loader2, Star, X } from '@lucide/svelte';
+import { AlertCircle, CornerDownRight, Loader2, Star, X } from '@lucide/svelte';
 import type { SearchMatch } from '../types';
 import { centerInScrollContainer } from '../utils/scroll';
 
@@ -65,6 +65,14 @@ $effect(() => {
 				<Loader2 class="w-3.5 h-3.5 animate-spin shrink-0" />
 				<span>Still loading messages. Results may be incomplete.</span>
 			</div>
+		{:else if !isLoadingHistory && starredMessages.length > 0 && starredMessages.length < totalStarredCount}
+			<div
+				role="alert"
+				class="px-4 py-2 flex items-center gap-2 bg-error-surface border-b border-border-error text-[11px] font-sans text-text-error"
+			>
+				<AlertCircle class="w-3.5 h-3.5 shrink-0" />
+				<span>Some starred messages could not be loaded.</span>
+			</div>
 		{/if}
 		{#if starredMessages.length === 0 && isLoadingHistory && totalStarredCount > 0}
 			<div class="p-8 text-center text-text-muted">
@@ -72,6 +80,17 @@ $effect(() => {
 				<p class="font-sans text-sm font-medium">Loading starred messages…</p>
 				<p class="font-sans text-xs mt-1">
 					{totalStarredCount} starred {totalStarredCount === 1 ? 'message is' : 'messages are'} in history still being loaded.
+				</p>
+			</div>
+		{:else if starredMessages.length === 0 && totalStarredCount > 0}
+			<div role="alert" class="p-8 text-center text-text-muted">
+				<AlertCircle class="w-10 h-10 mx-auto mb-3 text-text-error" />
+				<p class="font-sans text-sm font-medium text-text-primary">
+					Starred messages unavailable
+				</p>
+				<p class="font-sans text-xs mt-1">
+					Some message history could not be loaded. Reload the page and reopen
+					this chat.
 				</p>
 			</div>
 		{:else if starredMessages.length === 0}

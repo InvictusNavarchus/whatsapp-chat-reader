@@ -617,7 +617,7 @@ const handleJumpToMessage = (index: number) => {
 							<SearchPanel
 								{matches}
 								activeIndex={selected}
-								isLoadingHistory={Boolean(chunks && !chunks.complete)}
+								isLoadingHistory={Boolean(chunks && chunks.pending)}
 								searchQuery={searchQuery}
 								onSearchQueryChange={(query) => {
 									searchQuery = query;
@@ -641,7 +641,7 @@ else if(navMode==='search')navMode=null;
 							<StarredPanel
 								{starredMessages}
 								activeIndex={selected}
-								isLoadingHistory={Boolean(chunks && !chunks.complete)}
+								isLoadingHistory={Boolean(chunks && chunks.pending)}
 								totalStarredCount={starredMessageIds.size}
 								onSelectMessage={(i)=>{navMode='starred';handleJumpToMessage(i)}}
 								onClose={() => {

@@ -9,6 +9,7 @@ export function createChunkReader(id: string, total: number) {
 	let messages = $state.raw<Message[]>(new Array(total));
 	let failed = $state(false);
 	let loaded = $state(0);
+	let settled = $state(0);
 	async function load(indices: number[]) {
 		if (indices.every((i) => reads.has(i))) return;
 		await Promise.all(
@@ -29,6 +30,9 @@ export function createChunkReader(id: string, total: number) {
 							})
 							.catch(() => {
 								failed = true;
+							})
+							.finally(() => {
+								settled++;
 							}),
 					);
 				}
@@ -66,6 +70,9 @@ export function createChunkReader(id: string, total: number) {
 		},
 		get complete() {
 			return loaded === count;
+		},
+		get pending() {
+			return settled < count;
 		},
 	};
 }
