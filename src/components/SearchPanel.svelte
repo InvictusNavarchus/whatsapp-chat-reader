@@ -6,7 +6,7 @@ import {
 	Search,
 	X,
 } from '@lucide/svelte';
-import { onMount, untrack } from 'svelte';
+import { onMount } from 'svelte';
 import type { SearchMatch } from '../types';
 import { centerInScrollContainer } from '../utils/scroll';
 import { MIN_SEARCH_LENGTH } from '../utils/search';
@@ -55,38 +55,21 @@ function pageForIndex(list: SearchMatch[], index: number) {
 	return pos < 0 ? 0 : Math.floor(pos / pageSize) * pageSize;
 }
 
-let start = $state(0);
+let manualStart = $state<number | null>(null);
 let prevQuery: string | undefined;
 let prevActive: number | undefined;
 $effect(() => {
 	const query = searchQuery;
 	const index = activeIndex;
-	if (prevQuery === undefined) {
+	if (query !== prevQuery || index !== prevActive) {
 		prevQuery = query;
 		prevActive = index;
-		start = pageForIndex(
-			untrack(() => matches),
-			index,
-		);
-		return;
-	}
-	if (query !== prevQuery) {
-		prevQuery = query;
-		prevActive = index;
-		start = 0;
-		return;
-	}
-	if (index !== prevActive) {
-		prevActive = index;
-		if (index >= 0) {
-			start = pageForIndex(
-				untrack(() => matches),
-				index,
-			);
-		}
+		manualStart = null;
 	}
 });
 
+const autoStart = $derived(pageForIndex(matches, activeIndex));
+const start = $derived(manualStart ?? autoStart);
 const maxStart = $derived(
 	matches.length === 0
 		? 0
@@ -94,7 +77,7 @@ const maxStart = $derived(
 );
 const currentStart = $derived(Math.min(start, maxStart));
 function changePage(offset: number) {
-	start = Math.max(0, Math.min(currentStart + offset, maxStart));
+	manualStart = Math.max(0, Math.min(currentStart + offset, maxStart));
 	if (container) container.scrollTop = 0;
 }
 $effect(() => {
