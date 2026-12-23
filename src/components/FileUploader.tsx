@@ -32,6 +32,7 @@ interface SavedChatMetadata {
 
 interface FileUploaderProps {
 	onChatLoaded: (text: string, fileName: string) => void;
+	savedStatus: 'pending' | 'success' | 'error';
 	savedChats: SavedChatMetadata[];
 	onLoadSavedChat: (id: string) => void;
 	onDeleteSavedChat: (id: string) => void;
@@ -58,6 +59,7 @@ function formatRelativeTime(timestamp: number): string {
 
 export default function FileUploader({
 	onChatLoaded,
+	savedStatus,
 	savedChats,
 	onLoadSavedChat,
 	onDeleteSavedChat,
@@ -232,6 +234,24 @@ export default function FileUploader({
 				</button>
 			</div>
 
+			{savedStatus === 'pending' && (
+				<p className="mt-6 text-sm text-text-secondary">Loading saved chats…</p>
+			)}
+			{savedStatus === 'error' && (
+				<div
+					role="alert"
+					className="mt-6 text-sm text-text-error bg-error-surface p-4 rounded-xl"
+				>
+					Couldn’t read saved chats. Your data may still be here.{' '}
+					<button
+						type="button"
+						className="underline"
+						onClick={() => window.location.reload()}
+					>
+						Reload and retry
+					</button>
+				</div>
+			)}
 			{/* Saved Chats List */}
 			{savedChats.length > 0 && (
 				<div className="mt-10 w-full">

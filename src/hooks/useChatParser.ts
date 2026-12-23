@@ -10,7 +10,7 @@ interface ParseResult {
 }
 
 interface UseChatParserOptions {
-	onComplete: (result: ParseResult) => void;
+	onComplete: (result: ParseResult) => Promise<void>;
 	onError: (err: string) => void;
 }
 
@@ -30,7 +30,7 @@ export function useChatParser(options: UseChatParserOptions) {
 
 			worker.postMessage({ text });
 
-			worker.onmessage = (
+			worker.onmessage = async (
 				e: MessageEvent<{
 					type: 'progress' | 'complete' | 'error';
 					progress?: number;
@@ -55,23 +55,24 @@ export function useChatParser(options: UseChatParserOptions) {
 					setParseProgress(progress);
 				} else if (type === 'complete' && parsed) {
 					worker.terminate();
-					setIsParsing(false);
-					setParseProgress(null);
-
 					if (parsed.length === 0) {
+						setIsParsing(false);
+						setParseProgress(null);
 						options.onError(
 							'Unable to extract any messages. Please check if this is a standard WhatsApp chat log export.',
 						);
 						return;
 					}
 
-					options.onComplete({
+					await options.onComplete({
 						messages: parsed,
 						dateMap: parsedDateMap || [],
 						participants: parsedParticipants || [],
 						senderCounts: parsedSenderCounts || {},
 						fileName: name,
 					});
+					setIsParsing(false);
+					setParseProgress(null);
 				} else if (type === 'error') {
 					worker.terminate();
 					setIsParsing(false);

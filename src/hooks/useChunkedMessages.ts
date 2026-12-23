@@ -10,8 +10,11 @@ import { DB_CHUNK_SIZE, getChatChunk } from '../utils/db';
 // the full sparse `messages` array and re-rendered every mounted chunk on
 // any unrelated store update.
 const combineChunkData = (
-	results: { data: Message[] | undefined }[],
-): (Message[] | undefined)[] => results.map((res) => res.data);
+	results: { data: Message[] | undefined; isError: boolean }[],
+) => ({
+	chunkData: results.map((res) => res.data),
+	chunkFailed: results.some((res) => res.isError),
+});
 
 export function useChunkedMessages(chatId: string | null, step: string) {
 	const queryClient = useQueryClient();
@@ -23,7 +26,7 @@ export function useChunkedMessages(chatId: string | null, step: string) {
 
 	// Map queries for each chunk index.
 	// Only run (enable) the query if its index is inside loadedChunks.
-	const chunkData = useQueries({
+	const { chunkData, chunkFailed } = useQueries({
 		queries: Array.from({ length: chunkCount }, (_, i) => ({
 			queryKey: ['chat', chatId, 'chunk', i],
 			queryFn: () =>
@@ -116,6 +119,7 @@ export function useChunkedMessages(chatId: string | null, step: string) {
 
 	return {
 		messages,
+		chunkFailed,
 		isFullyLoaded,
 		loadedChunks,
 		setLoadedChunks,

@@ -9,9 +9,11 @@ export function useChatPersistence() {
 	const queryClient = useQueryClient();
 
 	// Fetch saved chats using React Query
-	const { data: savedChats = [] } = useQuery({
+	const { data: savedChats = [], status: savedStatus } = useQuery({
 		queryKey: ['savedChats'],
 		queryFn: listChats,
+		retry: false,
+		networkMode: 'always',
 	});
 
 	const loadSavedChats = () => {
@@ -58,6 +60,7 @@ export function useChatPersistence() {
 	};
 
 	return {
+		savedStatus,
 		savedChats,
 		loadSavedChats,
 		deleteChat,

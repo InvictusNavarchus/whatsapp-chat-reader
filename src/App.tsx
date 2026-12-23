@@ -68,10 +68,10 @@ export default function App() {
 	} = useChatStore();
 
 	// Custom hooks
-	const { savedChats, loadSavedChats, deleteChat, renameChat } =
+	const { savedStatus, savedChats, loadSavedChats, deleteChat, renameChat } =
 		useChatPersistence();
 
-	const { messages, isFullyLoaded, setLoadedChunks, loadChunk } =
+	const { messages, chunkFailed, isFullyLoaded, setLoadedChunks, loadChunk } =
 		useChunkedMessages(currentChatId, step);
 
 	const { starredMessageIds, setStarredMessageIds, toggleStarMessage } =
@@ -126,7 +126,7 @@ export default function App() {
 			setSenderCounts(parsedSenderCounts || {});
 			setFileName(name);
 
-			saveChat(
+			return saveChat(
 				name,
 				parsed,
 				parsedDateMap || [],
@@ -151,18 +151,22 @@ export default function App() {
 					}
 					setLoadedChunks(allLoaded);
 					loadSavedChats();
+					if (participantList.length > 0) {
+						setStep('SELECT_IDENTITY');
+					} else {
+						setMe(null);
+						setIsConversationReady(false);
+						setStep('READER');
+					}
 				})
 				.catch((err) => {
 					console.error('Failed to auto-save chat:', err);
+					alert(
+						err?.name === 'QuotaExceededError'
+							? 'Storage is full. Free up space and import again.'
+							: 'Could not save the chat. Check browser storage permissions and try again.',
+					);
 				});
-
-			if (participantList.length > 0) {
-				setStep('SELECT_IDENTITY');
-			} else {
-				setMe(null);
-				setIsConversationReady(false);
-				setStep('READER');
-			}
 		},
 		[
 			loadSavedChats,
@@ -234,9 +238,8 @@ export default function App() {
 				// The reader opens at the top (oldest message), so seed the first
 				// chunk; the rest stream in oldest-to-newest in the background.
 				const firstChunk = await getChatChunk(id, 0);
-				if (firstChunk) {
-					queryClient.setQueryData(['chat', id, 'chunk', 0], firstChunk);
-				}
+				if (!firstChunk?.length) throw new Error('Missing first message chunk');
+				queryClient.setQueryData(['chat', id, 'chunk', 0], firstChunk);
 				loaded.add(0);
 				setParseProgress(70);
 			} else {
@@ -397,6 +400,7 @@ export default function App() {
 					>
 						<FileUploader
 							onChatLoaded={parse}
+							savedStatus={savedStatus}
 							savedChats={savedChats}
 							onLoadSavedChat={handleLoadSavedChat}
 							onDeleteSavedChat={deleteChat}
@@ -437,6 +441,15 @@ export default function App() {
 						}}
 						className="flex-none flex flex-col h-dvh overflow-hidden pt-16"
 					>
+						{chunkFailed && (
+							<p
+								role="alert"
+								className="bg-error-surface text-text-error text-sm p-3"
+							>
+								Some messages could not be read. Reload the page and reopen this
+								chat.
+							</p>
+						)}
 						<ChatHeader
 							fileName={fileName}
 							messages={messages}
