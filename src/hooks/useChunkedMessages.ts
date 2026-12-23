@@ -16,6 +16,10 @@ const combineChunkData = (
 	chunkFailed: results.some((res) => res.isError),
 });
 
+// Chunks fetched per background step. The pause between steps dominates load
+// time, so one chunk per step took 30s+ for 100k messages.
+const PREFETCH_BATCH_SIZE = 10;
+
 export function useChunkedMessages(chatId: string | null, step: string) {
 	const queryClient = useQueryClient();
 	const totalMessages = useChatStore((state) => state.totalMessages);
@@ -66,36 +70,40 @@ export function useChunkedMessages(chatId: string | null, step: string) {
 	useEffect(() => {
 		if (!chatId || step !== 'READER' || totalMessages === 0) return;
 
-		// Fetch the next unloaded chunk from oldest to newest, matching the
+		// Fetch the next unloaded chunks from oldest to newest, matching the
 		// reader's top-down starting position.
-		let targetChunkIndex = -1;
-		for (let i = 0; i < chunkCount; i++) {
-			if (!loadedChunks.has(i)) {
-				targetChunkIndex = i;
-				break;
-			}
+		const targetChunks: number[] = [];
+		for (
+			let i = 0;
+			i < chunkCount && targetChunks.length < PREFETCH_BATCH_SIZE;
+			i++
+		) {
+			if (!loadedChunks.has(i)) targetChunks.push(i);
 		}
 
-		if (targetChunkIndex === -1) return;
+		if (targetChunks.length === 0) return;
 
 		const timer = setTimeout(() => {
-			queryClient
-				.prefetchQuery({
-					queryKey: ['chat', chatId, 'chunk', targetChunkIndex],
-					queryFn: () => getChatChunk(chatId, targetChunkIndex),
-					staleTime: Infinity,
-				})
+			Promise.all(
+				targetChunks.map((index) =>
+					queryClient.prefetchQuery({
+						queryKey: ['chat', chatId, 'chunk', index],
+						queryFn: () => getChatChunk(chatId, index),
+						staleTime: Infinity,
+					}),
+				),
+			)
 				.then(() => {
 					// Once cached, enable it in loadedChunks to merge into the
 					// messages list. Read the latest set: `loadedChunks` here is
 					// the snapshot from when this prefetch started, and an
 					// on-demand load (e.g. a jump) may have added chunks since.
 					const latest = useChatStore.getState().loadedChunks;
-					setLoadedChunks(new Set([...latest, targetChunkIndex]));
+					setLoadedChunks(new Set([...latest, ...targetChunks]));
 				})
 				.catch((err) => {
 					console.error(
-						`Failed to background prefetch chunk ${targetChunkIndex}:`,
+						`Failed to background prefetch chunks ${targetChunks.join(', ')}:`,
 						err,
 					);
 				});
