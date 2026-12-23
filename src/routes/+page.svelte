@@ -3,7 +3,7 @@ import { Loader2, ShieldCheck } from '@lucide/svelte';
 import { onMount } from 'svelte';
 import { SvelteSet } from 'svelte/reactivity';
 import { fade, fly } from 'svelte/transition';
-import { pushState, replaceState } from '$app/navigation';
+import { goto } from '$app/navigation';
 import { page } from '$app/state';
 import ChatHeader from '../components/ChatHeader.svelte';
 import FileUploader from '../components/FileUploader.svelte';
@@ -55,8 +55,9 @@ const starredMessageIds = new SvelteSet<number>();
 let isSearchOpen = $derived(page.state.panel === 'search');
 function togglePanel(panel: 'search' | 'starred') {
 	if (page.state.panel === panel) history.back();
-	else if (page.state.panel) replaceState('', { panel });
-	else pushState('', { panel });
+	else if (page.state.panel)
+		void goto('', { state: { panel }, shallow: true, replace: true });
+	else void goto('', { state: { panel }, shallow: true });
 }
 let searchQuery = $state('');
 let jumpToIndex = $state<{ index: number } | null>(null);
