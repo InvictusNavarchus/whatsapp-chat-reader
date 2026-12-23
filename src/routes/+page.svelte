@@ -63,6 +63,8 @@ let jumpToIndex = $state<{ index: number } | null>(null);
 // Background parsing states
 let isParsing = $state(false);
 let parseProgress = $state<number | null>(null);
+let loadSeq = 0;
+let activeWorker: Worker | null = null;
 
 // Defer mounting heavy VirtualMessageList to let loading view paint first
 let isConversationReady = $state(false);
@@ -89,9 +91,16 @@ const loadSavedChats = () => {
 
 onMount(() => {
 	loadSavedChats();
+	return () => {
+		loadSeq++;
+		activeWorker?.terminate();
+		activeWorker = null;
+	};
 });
 
 const handleChatLoaded = (text: string, name: string) => {
+	const seq = ++loadSeq;
+	activeWorker?.terminate();
 	isParsing = true;
 	parseProgress = 0;
 
@@ -99,6 +108,7 @@ const handleChatLoaded = (text: string, name: string) => {
 		new URL('../utils/parser.worker.ts', import.meta.url),
 		{ type: 'module' },
 	);
+	activeWorker = worker;
 
 	worker.postMessage({ text });
 
@@ -113,6 +123,11 @@ const handleChatLoaded = (text: string, name: string) => {
 			error?: string;
 		}>,
 	) => {
+		if (seq !== loadSeq) {
+			worker.terminate();
+			return;
+		}
+
 		const {
 			type,
 			progress,
@@ -127,10 +142,11 @@ const handleChatLoaded = (text: string, name: string) => {
 			parseProgress = progress;
 		} else if (type === 'complete' && parsed) {
 			worker.terminate();
-			parseProgress = null;
+			if (activeWorker === worker) activeWorker = null;
 
 			if (parsed.length === 0) {
 				isParsing = false;
+				parseProgress = null;
 				alert(
 					'Unable to extract any messages. Please check if this is a standard WhatsApp chat log export.',
 				);
@@ -138,15 +154,9 @@ const handleChatLoaded = (text: string, name: string) => {
 			}
 
 			const participantList = parsedParticipants || [];
-
-			messages = parsed;
-			dateMap = parsedDateMap || [];
-			participants = participantList;
-			senderCounts = parsedSenderCounts || {};
-			fileName = name;
-
+			let savedId: string;
 			try {
-				currentChatId = await saveChat(
+				savedId = await saveChat(
 					name,
 					parsed,
 					parsedDateMap ?? [],
@@ -154,24 +164,46 @@ const handleChatLoaded = (text: string, name: string) => {
 					parsedSenderCounts ?? {},
 					null,
 				);
-				loadSavedChats();
 			} catch {
+				if (seq !== loadSeq) return;
 				isParsing = false;
+				parseProgress = null;
 				alert('Could not save the chat. Check available storage.');
 				return;
 			}
+
+			if (seq !== loadSeq) return;
+
+			chunks = undefined;
+			starredMessageIds.clear();
+			selected = -1;
+			navMode = null;
+			searchQuery = '';
+			jumpToIndex = null;
+			if (page.state.panel) history.back();
+
+			messages = parsed;
+			dateMap = parsedDateMap || [];
+			participants = participantList;
+			senderCounts = parsedSenderCounts || {};
+			fileName = name;
+			me = null;
+			currentChatId = savedId;
+			parseProgress = null;
 			isParsing = false;
+			loadSavedChats();
+
 			// If there are clear participants, let the user pick their own identity,
 			// otherwise jump straight to the reader view.
 			if (participantList.length > 0) {
 				step = 'SELECT_IDENTITY';
 			} else {
-				me = null;
 				isConversationReady = false;
 				step = 'READER';
 			}
 		} else if (type === 'error') {
 			worker.terminate();
+			if (activeWorker === worker) activeWorker = null;
 			isParsing = false;
 			parseProgress = null;
 			alert(`Failed to parse chat log: ${error}`);
@@ -181,6 +213,8 @@ const handleChatLoaded = (text: string, name: string) => {
 	worker.onerror = (err) => {
 		console.error('Worker error:', err);
 		worker.terminate();
+		if (activeWorker === worker) activeWorker = null;
+		if (seq !== loadSeq) return;
 		isParsing = false;
 		parseProgress = null;
 		alert('An error occurred in the parser background thread.');
@@ -201,6 +235,9 @@ const handleIdentitySelected = (name: string | null) => {
 
 const handleBackToUpload = () => {
 	if (window.confirm('Are you sure you want to unload the current chat log?')) {
+		loadSeq++;
+		activeWorker?.terminate();
+		activeWorker = null;
 		selected = -1;
 		chunks = undefined;
 		navMode = null;
@@ -213,35 +250,45 @@ const handleBackToUpload = () => {
 		senderCounts = {};
 		me = null;
 		currentChatId = null;
-		if (isSearchOpen) history.back();
 		searchQuery = '';
 		jumpToIndex = null;
 		starredMessageIds.clear();
-		if (isStarredOpen) history.back();
+		if (page.state.panel) history.back();
 		loadSavedChats(); // Refresh on back
 	}
 };
 
 const handleLoadSavedChat = async (id: string) => {
+	const seq = ++loadSeq;
+	activeWorker?.terminate();
+	activeWorker = null;
 	isParsing = true;
 	parseProgress = 0;
 	try {
 		const metadata = await getChatMetadata(id);
+		if (seq !== loadSeq) return;
 		if (!metadata) {
 			alert('Saved chat metadata not found.');
 			isParsing = false;
+			parseProgress = null;
 			return;
 		}
 
 		parseProgress = 30;
+		let nextChunks: ReturnType<typeof createChunkReader> | undefined;
+		let nextMessages: Message[] = [];
+		let nextDateMap: DateMapEntry[] = [];
+
 		if (metadata.chunkCount) {
 			const loader = createChunkReader(id, metadata.messageCount);
 			await loader.load([0]);
+			if (seq !== loadSeq) return;
 			if (loader.failed) throw Error('Missing first message chunk');
-			chunks = loader;
-			dateMap = metadata.dateMap ?? [];
+			nextChunks = loader;
+			nextDateMap = metadata.dateMap ?? [];
 		} else {
 			const legacy = await getChatMessages(id);
+			if (seq !== loadSeq) return;
 			if (!legacy) throw Error('Missing saved chat');
 			await saveChat(
 				metadata.fileName,
@@ -253,15 +300,26 @@ const handleLoadSavedChat = async (id: string) => {
 				id,
 				metadata.starredMessageIds,
 			);
-			messages = legacy.messages;
-			dateMap = legacy.dateMap;
+			if (seq !== loadSeq) return;
+			nextMessages = legacy.messages;
+			nextDateMap = legacy.dateMap;
 		}
 		await updateChatMetadata(id, { lastOpened: Date.now() });
+		if (seq !== loadSeq) return;
+
+		chunks = nextChunks;
+		messages = nextMessages;
+		dateMap = nextDateMap;
 		participants = metadata.participants;
 		senderCounts = metadata.senderCounts;
 		fileName = metadata.fileName;
 		me = metadata.me;
 		currentChatId = id;
+		selected = -1;
+		navMode = null;
+		searchQuery = '';
+		jumpToIndex = null;
+		if (page.state.panel) history.back();
 
 		starredMessageIds.clear();
 		if (metadata.starredMessageIds) {
@@ -285,6 +343,7 @@ const handleLoadSavedChat = async (id: string) => {
 			step = 'READER';
 		}
 	} catch (err) {
+		if (seq !== loadSeq) return;
 		chunks = undefined;
 		console.error('Error loading saved chat:', err);
 		alert('Failed to load saved chat.');

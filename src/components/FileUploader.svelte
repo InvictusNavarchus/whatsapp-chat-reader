@@ -12,6 +12,7 @@ import {
 	Users,
 	X,
 } from '@lucide/svelte';
+import { onDestroy } from 'svelte';
 import { SAMPLE_CHAT } from '../utils/sampleChat';
 import Backup from './Backup.svelte';
 import StorageStatus from './StorageStatus.svelte';
@@ -47,6 +48,12 @@ let {
 let isDragging = $state(false);
 let error = $state<string | null>(null);
 let fileInputRef = $state<HTMLInputElement | null>(null);
+let activeReader: FileReader | null = null;
+
+onDestroy(() => {
+	activeReader?.abort();
+	activeReader = null;
+});
 
 // Inline editing states for saved chats
 let editingId = $state<string | null>(null);
@@ -77,8 +84,12 @@ const handleFile = (file: File) => {
 		return;
 	}
 
+	activeReader?.abort();
 	const reader = new FileReader();
+	activeReader = reader;
 	reader.onload = (e) => {
+		if (activeReader !== reader) return;
+		activeReader = null;
 		const text = e.target?.result as string;
 		if (!text || text.trim().length === 0) {
 			error = 'The selected file is empty.';
@@ -88,7 +99,12 @@ const handleFile = (file: File) => {
 		onChatLoaded(text, file.name);
 	};
 	reader.onerror = () => {
+		if (activeReader !== reader) return;
+		activeReader = null;
 		error = 'An error occurred while reading the file.';
+	};
+	reader.onabort = () => {
+		if (activeReader === reader) activeReader = null;
 	};
 	reader.readAsText(file);
 };
