@@ -2,6 +2,7 @@ import { useQueries, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo } from 'react';
 import { useChatStore } from '../store/useChatStore';
 import type { Message } from '../types';
+import { assembleMessages } from '../utils/chunks';
 import { DB_CHUNK_SIZE, getChatChunk } from '../utils/db';
 
 // Module-level so its identity is stable: useQueries only re-runs `combine`
@@ -44,16 +45,7 @@ export function useChunkedMessages(chatId: string | null, step: string) {
 	// Assemble the flat sparse array of messages from the query results
 	const messages = useMemo(() => {
 		if (!chatId || totalMessages === 0) return [];
-		const arr = new Array<Message>(totalMessages);
-		chunkData.forEach((data, i) => {
-			if (data) {
-				const startIdx = i * DB_CHUNK_SIZE;
-				for (let j = 0; j < data.length; j++) {
-					arr[startIdx + j] = data[j];
-				}
-			}
-		});
-		return arr;
+		return assembleMessages(totalMessages, DB_CHUNK_SIZE, chunkData);
 	}, [chunkData, chatId, totalMessages]);
 
 	// Mark a chunk to be loaded
