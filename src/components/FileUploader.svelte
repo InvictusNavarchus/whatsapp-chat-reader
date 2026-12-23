@@ -81,7 +81,7 @@ function formatRelativeTime(timestamp: number): string {
 }
 
 const handleFile = (file: File) => {
-	if (!file.name.endsWith('.txt')) {
+	if (!file.name.toLowerCase().endsWith('.txt')) {
 		error = 'Please upload a valid WhatsApp export .txt file.';
 		return;
 	}
