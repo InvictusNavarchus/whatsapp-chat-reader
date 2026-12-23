@@ -103,7 +103,7 @@ function parseDate(
 	}
 }
 
-function finalizeMessage(msg: Message): Message {
+export function finalizeMessage(msg: Message): Message {
 	msg.contentLower = msg.content.toLowerCase();
 
 	if (msg.timestamp) {

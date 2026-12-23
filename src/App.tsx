@@ -401,6 +401,7 @@ export default function App() {
 						<FileUploader
 							onChatLoaded={parse}
 							savedStatus={savedStatus}
+							onRestore={loadSavedChats}
 							savedChats={savedChats}
 							onLoadSavedChat={handleLoadSavedChat}
 							onDeleteSavedChat={deleteChat}

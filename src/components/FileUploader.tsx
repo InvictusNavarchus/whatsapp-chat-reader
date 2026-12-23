@@ -19,6 +19,7 @@ import {
 	useState,
 } from 'react';
 import { SAMPLE_CHAT } from '../utils/sampleChat';
+import { DownloadBackup, RestoreBackup } from './ChatBackup';
 import StorageStatus from './StorageStatus';
 
 interface SavedChatMetadata {
@@ -33,6 +34,7 @@ interface SavedChatMetadata {
 
 interface FileUploaderProps {
 	onChatLoaded: (text: string, fileName: string) => void;
+	onRestore: () => void;
 	savedStatus: 'pending' | 'success' | 'error';
 	savedChats: SavedChatMetadata[];
 	onLoadSavedChat: (id: string) => void;
@@ -60,6 +62,7 @@ function formatRelativeTime(timestamp: number): string {
 
 export default function FileUploader({
 	onChatLoaded,
+	onRestore,
 	savedStatus,
 	savedChats,
 	onLoadSavedChat,
@@ -236,6 +239,7 @@ export default function FileUploader({
 			</div>
 
 			<StorageStatus chatCount={savedChats.length} />
+			<RestoreBackup onRestore={onRestore} />
 			{savedStatus === 'pending' && (
 				<p className="mt-6 text-sm text-text-secondary">Loading saved chats…</p>
 			)}
@@ -278,7 +282,11 @@ export default function FileUploader({
 											}
 										}}
 										onKeyDown={(e) => {
-											if (!isEditing && (e.key === 'Enter' || e.key === ' ')) {
+											if (
+												e.target === e.currentTarget &&
+												!isEditing &&
+												(e.key === 'Enter' || e.key === ' ')
+											) {
 												e.preventDefault();
 												onLoadSavedChat(chat.id);
 											}
@@ -356,6 +364,7 @@ export default function FileUploader({
 
 										{!isEditing && (
 											<div className="flex items-center gap-1 shrink-0">
+												<DownloadBackup id={chat.id} />
 												<button
 													type="button"
 													onClick={(e) => startRename(e, chat)}
