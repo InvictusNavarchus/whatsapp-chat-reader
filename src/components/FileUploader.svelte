@@ -52,9 +52,13 @@ let error = $state<string | null>(null);
 let fileInputRef = $state<HTMLInputElement | null>(null);
 let activeReader: FileReader | null = null;
 
-onDestroy(() => {
+const cancelActiveRead = () => {
 	activeReader?.abort();
 	activeReader = null;
+};
+
+onDestroy(() => {
+	cancelActiveRead();
 });
 
 // Inline editing states for saved chats
@@ -81,12 +85,12 @@ function formatRelativeTime(timestamp: number): string {
 }
 
 const handleFile = (file: File) => {
+	cancelActiveRead();
 	if (!file.name.toLowerCase().endsWith('.txt')) {
 		error = 'Please upload a valid WhatsApp export .txt file.';
 		return;
 	}
 
-	activeReader?.abort();
 	const reader = new FileReader();
 	activeReader = reader;
 	reader.onload = (e) => {
@@ -136,7 +140,13 @@ const onFileSelect = (e: Event) => {
 };
 
 const loadDemo = () => {
+	cancelActiveRead();
 	onChatLoaded(SAMPLE_CHAT, 'Weekend Plans (Sample Chat).txt');
+};
+
+const openSavedChat = (id: string) => {
+	cancelActiveRead();
+	onLoadSavedChat(id);
 };
 
 const startRename = (e: MouseEvent, chat: SavedChatMetadata) => {
@@ -320,7 +330,7 @@ const submitRename = (
 						{:else}
 							<button
 								type="button"
-								onclick={() => onLoadSavedChat(chat.id)}
+								onclick={() => openSavedChat(chat.id)}
 								class="min-w-0 flex-1 p-4 text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring-brand"
 							>
 								<h4 class="font-sans font-semibold text-text-primary text-sm md:text-base leading-tight truncate group-hover:text-text-brand-hover transition-colors">
