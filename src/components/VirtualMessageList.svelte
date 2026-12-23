@@ -267,7 +267,7 @@ const scrollToBottom = () => {
 						<button
 							type="button"
 							onclick={() => onToggleStarMessage(message.id)}
-							class="p-0.5 rounded transition-all focus:outline-none {
+							class="-m-2 p-2 rounded transition-all focus:outline-none {
 								isStarred
 									? 'text-amber-500 hover:text-amber-600 scale-100'
 									: 'text-neutral-300 hover:text-amber-500 opacity-0 touch:opacity-100 group-hover/msg:opacity-100 focus:opacity-100 hover:scale-110 cursor-pointer'
@@ -278,6 +278,9 @@ const scrollToBottom = () => {
 								class="w-3.5 h-3.5 {isStarred ? 'fill-amber-500' : ''}"
 							/>
 						</button>
+						{#if message.isEdited}
+							<span>Edited</span>
+						{/if}
 						<span>{message.formattedTime}</span>
 					</div>
 				</div>

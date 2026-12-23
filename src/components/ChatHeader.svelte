@@ -135,7 +135,10 @@ onMount(() => {
 					</h2>
 					<button
 						type="button"
-						onclick={() => isEditingName = true}
+						onclick={() => {
+							editValue = displayName;
+							isEditingName = true;
+						}}
 						class="p-1 hover:bg-neutral-100 rounded text-neutral-400 hover:text-neutral-600 opacity-0 group-hover/title:opacity-100 focus:opacity-100 transition-opacity focus:outline-none"
 						title="Rename chat log"
 					>
@@ -143,13 +146,15 @@ onMount(() => {
 					</button>
 				</div>
 			{/if}
-			<p class="text-neutral-400 font-sans text-[11px] leading-tight flex items-center gap-2 truncate mt-0.5">
-				<span class="flex items-center gap-0.5">
+			<!-- On narrow screens the participant count is dropped so the
+			     "Me" switcher keeps room; it shrinks with an ellipsis last. -->
+			<p class="text-neutral-400 font-sans text-[11px] leading-tight flex items-center gap-2 whitespace-nowrap overflow-hidden mt-0.5">
+				<span class="hidden sm:flex items-center gap-0.5 shrink-0">
 					<Users class="w-3 h-3" />
 					{participants.length} participants
 				</span>
-				<span>•</span>
-				<span class="flex items-center gap-0.5">
+				<span class="hidden sm:inline">•</span>
+				<span class="flex items-center gap-0.5 shrink-0">
 					<MessageSquare class="w-3 h-3" />
 					{messages.length.toLocaleString()} messages
 				</span>
@@ -157,7 +162,7 @@ onMount(() => {
 				<button
 					type="button"
 					onclick={onChangeIdentity}
-					class="text-emerald-600 hover:text-emerald-700 font-medium truncate hover:underline focus:outline-none flex items-center gap-0.5 cursor-pointer"
+					class="text-emerald-600 hover:text-emerald-700 font-medium truncate min-w-0 hover:underline focus:outline-none cursor-pointer"
 					title="Change who 'Me' is"
 				>
 					{me ? `Me: ${me}` : 'Set "Me" identity'}
