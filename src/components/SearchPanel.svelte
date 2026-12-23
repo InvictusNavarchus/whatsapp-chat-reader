@@ -1,8 +1,15 @@
 <script lang="ts">
-import { CornerDownRight, MessageSquare, Search, X } from '@lucide/svelte';
-import { onMount } from 'svelte';
+import {
+	CornerDownRight,
+	Loader2,
+	MessageSquare,
+	Search,
+	X,
+} from '@lucide/svelte';
+import { onMount, untrack } from 'svelte';
 import type { SearchMatch } from '../types';
 import { centerInScrollContainer } from '../utils/scroll';
+import { MIN_SEARCH_LENGTH } from '../utils/search';
 
 const escapeRegExp = (str: string) =>
 	str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -10,6 +17,7 @@ const escapeRegExp = (str: string) =>
 interface Props {
 	matches: SearchMatch[];
 	activeIndex: number;
+	isLoadingHistory: boolean;
 	onSelectMatch: (index: number) => void;
 	onClose: () => void;
 	searchQuery: string;
@@ -19,6 +27,7 @@ interface Props {
 let {
 	matches,
 	activeIndex,
+	isLoadingHistory,
 	onSelectMatch,
 	onClose,
 	searchQuery,
@@ -33,22 +42,59 @@ $effect(() => {
 	draftQuery = searchQuery;
 });
 
-// Focus search input on mount
+// Focus search input on mount only for a fresh search so reopening
+// existing results on mobile does not pop the keyboard over the list.
 onMount(() => {
-	inputRef?.focus();
+	if (!searchQuery) inputRef?.focus({ preventScroll: true });
 });
 
 const pageSize = 200;
-let start = $derived(
-	Math.max(
-		0,
-		Math.floor(
-			matches.findIndex((item) => item.index === activeIndex) / pageSize,
-		) * pageSize,
-	),
+function pageForIndex(list: SearchMatch[], index: number) {
+	if (index < 0) return 0;
+	const pos = list.findIndex((item) => item.index === index);
+	return pos < 0 ? 0 : Math.floor(pos / pageSize) * pageSize;
+}
+
+let start = $state(0);
+let prevQuery: string | undefined;
+let prevActive: number | undefined;
+$effect(() => {
+	const query = searchQuery;
+	const index = activeIndex;
+	if (prevQuery === undefined) {
+		prevQuery = query;
+		prevActive = index;
+		start = pageForIndex(
+			untrack(() => matches),
+			index,
+		);
+		return;
+	}
+	if (query !== prevQuery) {
+		prevQuery = query;
+		prevActive = index;
+		start = 0;
+		return;
+	}
+	if (index !== prevActive) {
+		prevActive = index;
+		if (index >= 0) {
+			start = pageForIndex(
+				untrack(() => matches),
+				index,
+			);
+		}
+	}
+});
+
+const maxStart = $derived(
+	matches.length === 0
+		? 0
+		: Math.floor((matches.length - 1) / pageSize) * pageSize,
 );
+const currentStart = $derived(Math.min(start, maxStart));
 function changePage(offset: number) {
-	start += offset;
+	start = Math.max(0, Math.min(currentStart + offset, maxStart));
 	if (container) container.scrollTop = 0;
 }
 $effect(() => {
@@ -56,7 +102,9 @@ $effect(() => {
 	const timer = setTimeout(() => onSearchQueryChange(draftQuery), 180);
 	return () => clearTimeout(timer);
 });
-const slicedMatches = $derived(matches.slice(start, start + pageSize));
+const slicedMatches = $derived(
+	matches.slice(currentStart, currentStart + pageSize),
+);
 
 const handleInputChange = (e: Event) => {
 	const target = e.target as HTMLInputElement;
@@ -66,6 +114,7 @@ const handleInputChange = (e: Event) => {
 const handleSearchSubmit = (e: SubmitEvent | Event) => {
 	e.preventDefault();
 	onSearchQueryChange(draftQuery);
+	inputRef?.blur();
 };
 
 const clearSearch = () => {
@@ -145,12 +194,26 @@ $effect(() => {
 
 	<!-- Results panel -->
 	<div bind:this={container} class="flex-1 overflow-y-auto scrollbar-thin">
-		{#if searchQuery.trim().length < 2}
+		{#if isLoadingHistory}
+			<div class="px-4 py-2 flex items-center gap-2 bg-neutral-50 border-b border-neutral-100 text-[11px] font-sans text-neutral-500">
+				<Loader2 class="w-3.5 h-3.5 animate-spin shrink-0" />
+				<span>Still loading messages. Results may be incomplete.</span>
+			</div>
+		{/if}
+		{#if searchQuery.trim().length < MIN_SEARCH_LENGTH}
 			<div class="p-8 text-center text-neutral-400">
 				<MessageSquare class="w-10 h-10 mx-auto mb-3 text-neutral-200" />
 				<p class="font-sans text-sm font-medium">Search History</p>
 				<p class="font-sans text-xs mt-1">
 					Enter a keyword above to find conversations instantly.
+				</p>
+			</div>
+		{:else if matches.length === 0 && isLoadingHistory}
+			<div class="p-8 text-center text-neutral-400">
+				<Loader2 class="w-10 h-10 mx-auto mb-3 text-neutral-200 animate-spin" />
+				<p class="font-sans text-sm font-medium">Searching loaded messages…</p>
+				<p class="font-sans text-xs mt-1">
+					No matches for "{searchQuery}" yet while history is still loading.
 				</p>
 			</div>
 		{:else if matches.length === 0}
@@ -167,13 +230,13 @@ $effect(() => {
 					<span>MATCHES FOUND</span>
 					<span>
 						{matches.length > slicedMatches.length
-							? `Showing ${start+1}–${start+slicedMatches.length} of ${matches.length}`
+							? `Showing ${currentStart + 1}–${currentStart + slicedMatches.length} of ${matches.length}`
 							: `${matches.length} matches`}
 					</span>
 				</div>
 
 				<div class="divide-y divide-neutral-100">
-					{#if start>0}<button class="min-h-11" onclick={()=>changePage(-pageSize)}>Previous results</button>{/if}
+					{#if currentStart > 0}<button type="button" class="min-h-11" onclick={()=>changePage(-pageSize)}>Previous results</button>{/if}
                     {#each slicedMatches as { index, message } (message.id)}
 						{const messageTime = $derived(message.formattedDateShort || message.rawTimestamp.split(',')[0] || '')}
 						{const parts = $derived(searchRegex ? message.content.split(searchRegex) : [message.content])}
@@ -209,7 +272,7 @@ $effect(() => {
 							</div>
 						</button>
 					{/each}
-{#if start+pageSize<matches.length}<button class="min-h-11" onclick={()=>changePage(pageSize)}>Next results</button>{/if}
+{#if currentStart + pageSize < matches.length}<button type="button" class="min-h-11" onclick={()=>changePage(pageSize)}>Next results</button>{/if}
 				</div>
 			</div>
 		{/if}

@@ -1,11 +1,13 @@
 <script lang="ts">
-import { CornerDownRight, Star, X } from '@lucide/svelte';
+import { CornerDownRight, Loader2, Star, X } from '@lucide/svelte';
 import type { SearchMatch } from '../types';
 import { centerInScrollContainer } from '../utils/scroll';
 
 interface Props {
 	starredMessages: SearchMatch[];
 	activeIndex: number;
+	isLoadingHistory: boolean;
+	totalStarredCount: number;
 
 	onSelectMessage: (index: number) => void;
 	onClose: () => void;
@@ -15,6 +17,8 @@ interface Props {
 let {
 	starredMessages,
 	activeIndex,
+	isLoadingHistory,
+	totalStarredCount,
 
 	onSelectMessage,
 	onClose,
@@ -52,7 +56,21 @@ $effect(() => {
 
 	<!-- Results panel -->
 	<div bind:this={container} class="flex-1 overflow-y-auto scrollbar-thin">
-		{#if starredMessages.length === 0}
+		{#if isLoadingHistory && starredMessages.length < totalStarredCount}
+			<div class="px-4 py-2 flex items-center gap-2 bg-neutral-50 border-b border-neutral-100 text-[11px] font-sans text-neutral-500">
+				<Loader2 class="w-3.5 h-3.5 animate-spin shrink-0" />
+				<span>Still loading messages. Results may be incomplete.</span>
+			</div>
+		{/if}
+		{#if starredMessages.length === 0 && isLoadingHistory && totalStarredCount > 0}
+			<div class="p-8 text-center text-neutral-400">
+				<Loader2 class="w-10 h-10 mx-auto mb-3 text-neutral-200 animate-spin" />
+				<p class="font-sans text-sm font-medium">Loading starred messages…</p>
+				<p class="font-sans text-xs mt-1">
+					{totalStarredCount} starred {totalStarredCount === 1 ? 'message is' : 'messages are'} in history still being loaded.
+				</p>
+			</div>
+		{:else if starredMessages.length === 0}
 			<div class="p-8 text-center text-neutral-400">
 				<Star class="w-10 h-10 mx-auto mb-3 text-neutral-200" />
 				<p class="font-sans text-sm font-medium">No Starred Messages</p>

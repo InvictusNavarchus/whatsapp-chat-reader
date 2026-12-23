@@ -582,8 +582,10 @@ const handleJumpToMessage = (index: number) => {
 							class="absolute right-0 top-0 bottom-0 w-full md:w-auto md:relative h-full shadow-2xl md:shadow-none z-40 max-w-full"
 						>
 							<SearchPanel
-                                {matches} activeIndex={selected}
-                                searchQuery={searchQuery}
+								{matches}
+								activeIndex={selected}
+								isLoadingHistory={Boolean(chunks && !chunks.complete)}
+								searchQuery={searchQuery}
 								onSearchQueryChange={(query) => {
 									searchQuery = query;
 if(query.trim().length>=MIN_SEARCH_LENGTH)navMode='search';
@@ -604,8 +606,11 @@ else if(navMode==='search')navMode=null;
 							class="absolute right-0 top-0 bottom-0 w-full md:w-auto md:relative h-full shadow-2xl md:shadow-none z-40 max-w-full"
 						>
 							<StarredPanel
-                                {starredMessages} activeIndex={selected}
-                                onSelectMessage={(i)=>{navMode='starred';handleJumpToMessage(i)}}
+								{starredMessages}
+								activeIndex={selected}
+								isLoadingHistory={Boolean(chunks && !chunks.complete)}
+								totalStarredCount={starredMessageIds.size}
+								onSelectMessage={(i)=>{navMode='starred';handleJumpToMessage(i)}}
 								onClose={() => {
 									if(isStarredOpen)history.back();
 								}}
