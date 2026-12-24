@@ -134,9 +134,10 @@ const onDrop = (e: DragEvent) => {
 
 const onFileSelect = (e: Event) => {
 	const target = e.target as HTMLInputElement;
-	if (target.files?.[0]) {
-		handleFile(target.files[0]);
-	}
+	const file = target.files?.[0];
+	// Allow the same selection again if validation fails or a drop cancels the read.
+	target.value = '';
+	if (file) handleFile(file);
 };
 
 const loadDemo = () => {
