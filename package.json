@@ -17,29 +17,29 @@
 		"deploy": "bun run build && wrangler deploy"
 	},
 	"dependencies": {
-		"@fontsource-variable/inter": "^5.2.8",
-		"@fontsource-variable/jetbrains-mono": "^5.2.8",
-		"@fontsource-variable/space-grotesk": "^5.2.10",
-		"@fontsource/inter": "^5.2.8",
+		"@fontsource-variable/inter": "^5.3.2",
+		"@fontsource-variable/jetbrains-mono": "^5.3.1",
+		"@fontsource-variable/space-grotesk": "^5.3.1",
+		"@fontsource/inter": "^5.3.2",
 		"@tailwindcss/vite": "4.3.5",
-		"idb": "^8.0.3",
+		"idb": "^8.0.4",
 		"@lucide/svelte": "1.96.0",
 		"@tanstack/svelte-virtual": "3.14.4",
 		"svelte": "5.63.0"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.12",
-		"@navarchus/cf-headers": "^0.3.0",
+		"@navarchus/cf-headers": "^0.3.1",
 		"@sveltejs/adapter-static": "4.0.2",
 		"@sveltejs/kit": "3.7.0",
 		"@sveltejs/ts-content-mapper": "^0.2.2",
 		"@sveltejs/vite-plugin-svelte": "7.4.0",
-		"@types/node": "^26.1.1",
-		"lefthook": "^2.1.10",
+		"@types/node": "^26.6.12",
+		"lefthook": "^2.3.3",
 		"svelte-check": "4.8.2",
 		"tailwindcss": "4.3.5",
 		"typescript": "7.1.2",
 		"vite": "8.4.5",
-		"wrangler": "^4.110.0"
+		"wrangler": "^4.177.0"
 	}
 }
