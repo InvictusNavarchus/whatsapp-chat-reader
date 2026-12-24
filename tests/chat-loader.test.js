@@ -67,6 +67,20 @@ test('legacy migration preserves identity and stars when saving chunks', async (
 	expect(opened[0].starredMessageIds).toEqual([1]);
 });
 
+test('a new upload supplies the active chat without copying message data', async () => {
+	const { loader, worker, opened } = setup({ saveChat: async () => 'new' });
+	loader.upload('text', 'new.txt');
+	await worker.onmessage(complete);
+	const [chat] = opened;
+	expect(chat.id).toBe('new');
+	expect(chat.fileName).toBe('new.txt');
+	expect(chat.me).toBeNull();
+	expect(chat.messages).toBe(complete.data.messages);
+	expect(chat.dateMap).toBe(complete.data.dateMap);
+	expect(chat.starredMessageIds ?? []).toEqual([]);
+	expect(chat.chunks).toBeUndefined();
+});
+
 test('an older restore cannot replace a new upload or its progress', async () => {
 	const { loader, opened, errors, progress, worker } = setup({
 		saveChat: async () => 'new',
@@ -94,6 +108,9 @@ test('opening a chunked chat initially reads only the first chunk', async () => 
 	await loader.restore('chat');
 	expect(reads).toEqual([[0]]);
 	expect(opened[0].chunks).toBe(chunks);
+	expect(opened[0].me).toBe(metadata.me);
+	expect(opened[0].starredMessageIds).toEqual(metadata.starredMessageIds);
+	expect(opened[0].messages).toEqual([]);
 });
 
 test('cancel during persistence suppresses a stale upload completion', async () => {

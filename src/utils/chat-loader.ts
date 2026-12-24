@@ -19,7 +19,7 @@ type WorkerReply =
 	| { type: 'error'; error: string }
 	| ({ type: 'complete' } & ParsedChat);
 
-interface LoadedChat extends ParsedChat {
+export interface LoadedChat extends ParsedChat {
 	id: string;
 	fileName: string;
 	me: string | null;

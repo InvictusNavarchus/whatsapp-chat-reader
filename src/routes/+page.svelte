@@ -19,9 +19,7 @@ import ParticipantSelector from '../components/ParticipantSelector.svelte';
 import SearchPanel from '../components/SearchPanel.svelte';
 import StarredPanel from '../components/StarredPanel.svelte';
 import VirtualMessageList from '../components/VirtualMessageList.svelte';
-import type { DateMapEntry, Message } from '../types';
-import { createChatLoader } from '../utils/chat-loader';
-import type { createChunkReader } from '../utils/chunk-reader.svelte';
+import { createChatLoader, type LoadedChat } from '../utils/chat-loader';
 import {
 	type ChatMetadata,
 	DB_CHUNK_SIZE,
@@ -37,25 +35,23 @@ import { findSearchMatches, findStarredMessages } from '../utils/search';
 
 type AppStep = 'UPLOAD' | 'SELECT_IDENTITY' | 'READER';
 
+type ActiveChat = Omit<LoadedChat, 'starredMessageIds'> & {
+	starredMessageIds: SvelteSet<number>;
+};
+
 const buildCommit = __BUILD_COMMIT__;
-let chunks = $state.raw<ReturnType<typeof createChunkReader>>();
 let step = $state<AppStep>('UPLOAD');
-let messages = $state.raw<Message[]>([]);
-const visible = $derived(chunks?.messages ?? messages);
-let dateMap = $state.raw<DateMapEntry[]>([]);
-let fileName = $state<string>('');
-let participants = $state<string[]>([]);
-let senderCounts = $state<Record<string, number>>({});
-let me = $state<string | null>(null);
+let activeChat = $state.raw<ActiveChat | null>(null);
+// Metadata updates keep the same reader, so prefetch can continue uninterrupted.
+const chunks = $derived(activeChat?.chunks);
+const visible = $derived(chunks?.messages ?? activeChat?.messages ?? []);
+const starredMessageIds = $derived(activeChat?.starredMessageIds);
 
 // Saved chats state
 let savedChats = $state.raw<ChatMetadata[]>([]);
 let savedStatus = $state<'pending' | 'success' | 'error'>('pending');
-let currentChatId = $state<string | null>(null);
 
-// Starred messages state
 let isStarredOpen = $derived(page.state.panel === 'starred');
-const starredMessageIds = new SvelteSet<number>();
 
 // Search and Scroll Navigation coordination
 let isSearchOpen = $derived(page.state.panel === 'search');
@@ -108,22 +104,15 @@ const loader = createChatLoader({
 	onOpen(chat, imported) {
 		nav.reset();
 		if (page.state.panel) history.back();
-		starredMessageIds.clear();
-		for (const id of chat.starredMessageIds ?? []) starredMessageIds.add(id);
-
-		chunks = chat.chunks;
-		messages = chat.messages;
-		dateMap = chat.dateMap;
-		participants = chat.participants;
-		senderCounts = chat.senderCounts;
-		fileName = chat.fileName;
-		me = chat.me;
-		currentChatId = chat.id;
+		activeChat = {
+			...chat,
+			starredMessageIds: new SvelteSet(chat.starredMessageIds),
+		};
 		parseProgress = null;
 		if (imported) loadSavedChats();
 
 		isConversationReady = false;
-		step = !me && participants.length ? 'SELECT_IDENTITY' : 'READER';
+		step = !chat.me && chat.participants.length ? 'SELECT_IDENTITY' : 'READER';
 	},
 });
 
@@ -133,32 +122,23 @@ onMount(() => {
 });
 
 const handleIdentitySelected = (name: string | null) => {
-	me = name;
+	if (!activeChat) return;
+	activeChat = { ...activeChat, me: name };
 	isConversationReady = false;
 	step = 'READER';
 
-	if (currentChatId) {
-		updateChatMetadata(currentChatId, { me: name })
-			.then(() => loadSavedChats())
-			.catch((err) => console.error('Failed to update me identity:', err));
-	}
+	updateChatMetadata(activeChat.id, { me: name })
+		.then(() => loadSavedChats())
+		.catch((err) => console.error('Failed to update me identity:', err));
 };
 
 const handleBackToUpload = () => {
 	if (window.confirm('Are you sure you want to unload the current chat log?')) {
 		loader.cancel();
 		nav.reset();
-		chunks = undefined;
+		activeChat = null;
 		step = 'UPLOAD';
 		isConversationReady = false;
-		messages = [];
-		dateMap = [];
-		fileName = '';
-		participants = [];
-		senderCounts = {};
-		me = null;
-		currentChatId = null;
-		starredMessageIds.clear();
 		if (page.state.panel) history.back();
 		loadSavedChats(); // Refresh on back
 	}
@@ -191,15 +171,12 @@ const handleRenameSavedChat = async (id: string, newName: string) => {
 };
 
 const handleRenameCurrentChat = async (newName: string) => {
-	const chatId = currentChatId;
-	if (!chatId) {
-		fileName = newName;
-		return;
-	}
+	if (!activeChat) return;
+	const chatId = activeChat.id;
 	try {
 		await updateChatMetadata(chatId, { fileName: newName });
-		if (currentChatId === chatId) {
-			fileName = newName;
+		if (activeChat?.id === chatId) {
+			activeChat = { ...activeChat, fileName: newName };
 		}
 		loadSavedChats();
 	} catch (err) {
@@ -209,24 +186,19 @@ const handleRenameCurrentChat = async (newName: string) => {
 };
 
 const handleToggleStarMessage = (messageId: number) => {
-	if (starredMessageIds.has(messageId)) {
-		starredMessageIds.delete(messageId);
-	} else {
-		starredMessageIds.add(messageId);
-	}
+	if (!activeChat) return;
+	const { id, starredMessageIds: stars } = activeChat;
+	if (stars.has(messageId)) stars.delete(messageId);
+	else stars.add(messageId);
 
-	if (currentChatId) {
-		updateChatMetadata(currentChatId, {
-			starredMessageIds: Array.from(starredMessageIds),
-		})
-			.then(() => loadSavedChats())
-			.catch((err) => console.error('Failed to update starred messages:', err));
-	}
+	updateChatMetadata(id, { starredMessageIds: Array.from(stars) })
+		.then(() => loadSavedChats())
+		.catch((err) => console.error('Failed to update starred messages:', err));
 };
 
 const matches = $derived(findSearchMatches(visible, nav.query));
 const starredMessages = $derived(
-	findStarredMessages(visible, starredMessageIds),
+	starredMessageIds ? findStarredMessages(visible, starredMessageIds) : [],
 );
 const results = $derived(
 	nav.mode === 'search'
@@ -291,36 +263,36 @@ const handleJumpToMessage = (index: number, mode?: 'search' | 'starred') => {
 				Commit unavailable
 			{/if}
 		</footer>
- {:else if step === 'SELECT_IDENTITY'}
+	{:else if step === 'SELECT_IDENTITY' && activeChat}
 		<div
 			transition:fade={{ duration: 200 }}
 			class="flex-1 flex flex-col justify-center py-6"
 		>
 			<ParticipantSelector
-				participants={participants}
-				senderCounts={senderCounts}
+				participants={activeChat.participants}
+				senderCounts={activeChat.senderCounts}
 				onSelectMe={handleIdentitySelected}
-				fileName={fileName}
+				fileName={activeChat.fileName}
 			/>
 		</div>
-	{:else if step === 'READER'}
+	{:else if step === 'READER' && activeChat}
 		<div
 			transition:fade={{ duration: 250 }}
 			class="flex-none flex flex-col h-dvh overflow-hidden"
 		>
 			<!-- Header Area -->
 			<ChatHeader
-				fileName={fileName}
+				fileName={activeChat.fileName}
 				messages={visible}
-				participants={participants}
-				me={me}
+				participants={activeChat.participants}
+				me={activeChat.me}
 				onBack={handleBackToUpload}
 				onSearchToggle={() => {
 					togglePanel('search');
 				}}
 				isSearchOpen={isSearchOpen}
 				onJumpToMessage={handleJumpToMessage}
-				dateMap={dateMap}
+				dateMap={activeChat.dateMap}
 				onRename={handleRenameCurrentChat}
 				onChangeIdentity={() => {
 					step = 'SELECT_IDENTITY';
@@ -347,11 +319,11 @@ const handleJumpToMessage = (index: number, mode?: 'search' | 'starred') => {
 					<!-- Main Scrolling Viewer -->
 					<VirtualMessageList
 						messages={visible}
-						me={me}
+						me={activeChat.me}
 						searchQuery={nav.query}
 						jumpToIndex={nav.target}
 						onLoad={(index)=>void chunks?.load([Math.floor(index/DB_CHUNK_SIZE)])}
-						starredMessageIds={starredMessageIds}
+						starredMessageIds={activeChat.starredMessageIds}
 						onToggleStarMessage={handleToggleStarMessage}
 					/>
 
@@ -386,7 +358,7 @@ const handleJumpToMessage = (index: number, mode?: 'search' | 'starred') => {
 								{starredMessages}
 								activeIndex={nav.selected}
 								isLoadingHistory={Boolean(chunks && chunks.pending)}
-								totalStarredCount={starredMessageIds.size}
+								totalStarredCount={activeChat.starredMessageIds.size}
 								onSelectMessage={(i) => handleJumpToMessage(i, 'starred')}
 								onClose={() => {
 									if(isStarredOpen)history.back();
