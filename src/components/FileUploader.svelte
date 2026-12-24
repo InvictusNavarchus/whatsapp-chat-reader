@@ -168,6 +168,24 @@ const cancelRename = (e?: MouseEvent | FocusEvent) => {
 	editNameValue = '';
 };
 
+function handleRenameFocusOut(event: FocusEvent) {
+	const form = event.currentTarget as HTMLFormElement;
+	const next = event.relatedTarget;
+	if (next instanceof Node && form.contains(next)) return;
+	if (next) {
+		cancelRename();
+		return;
+	}
+
+	// Safari can blur the input without focusing the clicked button.
+	// Let the click finish and ignore stale callbacks after a refocus or remount.
+	setTimeout(() => {
+		if (form.isConnected && !form.contains(document.activeElement)) {
+			cancelRename();
+		}
+	}, 200);
+}
+
 const submitRename = (
 	e: MouseEvent | SubmitEvent | Event,
 	chat: SavedChatMetadata,
@@ -297,18 +315,13 @@ const submitRename = (
 							<div class="min-w-0 flex-1 p-4">
 								<form
 									onsubmit={(e) => submitRename(e, chat)}
+									onfocusout={handleRenameFocusOut}
 									class="flex items-center gap-2"
 								>
 									<input
 										bind:this={renameInputRef}
 										type="text"
 										bind:value={editNameValue}
-										onblur={() => {
-											// Give click event on confirm button priority
-											setTimeout(() => {
-												if (editingId === chat.id) cancelRename();
-											}, 200);
-										}}
 										class="font-sans font-semibold text-text-primary text-sm md:text-base leading-tight bg-surface-hover border border-border-strong rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-ring-brand focus:border-border-brand w-full max-w-xs"
 									/>
 									<button
