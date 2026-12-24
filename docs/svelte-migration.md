@@ -1,10 +1,10 @@
 # SvelteKit migration
 
-**Status:** implemented on `feat/sveltekit`. Physical phone verification and cutover are pending.
+**Status:** complete. [PR #4](https://github.com/InvictusNavarchus/whatsapp-chat-reader/pull/4) merged into `master` on 2026-12-24. The SvelteKit reader is live and passed a manual test on a physical phone.
 
-The branch uses SvelteKit 3.7, TypeScript 7.1 with the Svelte content mapper, and TanStack Svelte Virtual for row measurement. The safety tests landed first on the feature branch. The build writes static files and a CSP with the bootstrap hash to `dist`. The old Statcounter script was blocked by the live policy and has been removed.
+The reader uses SvelteKit 3.7, TypeScript 7.1 with the Svelte content mapper, and TanStack Svelte Virtual for row measurement. The safety tests landed first on the feature branch. The build writes static files and a CSP with the bootstrap hash to `dist`. The old Statcounter script was blocked by the live policy and has been removed.
 
-For cutover, reopen a saved 100,000-message chat and immediately jump to a date near the end. Repeat the jump and check centring after rows settle and highlight removal after 2.5 seconds. Check width changes, Back, search and starred navigation, backup restore, and missing chunk feedback. The original plan follows.
+In Chromium, the SvelteKit reader reopened a 100,000-message chat saved by the React reader on the same origin. Checks covered repeated date jumps, highlight removal, browser Back, search, starring, backup restore, and missing chunks. The original migration plan follows.
 
 ## Context
 
