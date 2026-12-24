@@ -32,10 +32,10 @@ import {
 	updateChatMetadata,
 } from '../utils/db';
 import {
-	findSearchMatches,
-	findStarredMessages,
-	MIN_SEARCH_LENGTH,
-} from '../utils/search';
+	createReaderNavigation,
+	resultPosition,
+} from '../utils/reader-navigation';
+import { findSearchMatches, findStarredMessages } from '../utils/search';
 
 type AppStep = 'UPLOAD' | 'SELECT_IDENTITY' | 'READER';
 
@@ -67,8 +67,7 @@ function togglePanel(panel: 'search' | 'starred') {
 		void goto('', { state: { panel }, shallow: true, replace: true });
 	else void goto('', { state: { panel }, shallow: true });
 }
-let searchQuery = $state('');
-let jumpToIndex = $state<{ index: number } | null>(null);
+const nav = $state(createReaderNavigation());
 
 // Background parsing states
 let isParsing = $state(false);
@@ -190,10 +189,7 @@ const handleChatLoaded = (text: string, name: string) => {
 
 			chunks = undefined;
 			starredMessageIds.clear();
-			selected = -1;
-			navMode = null;
-			searchQuery = '';
-			jumpToIndex = null;
+			nav.reset();
 			if (page.state.panel) history.back();
 
 			messages = parsed;
@@ -252,9 +248,8 @@ const handleBackToUpload = () => {
 		loadSeq++;
 		activeWorker?.terminate();
 		activeWorker = null;
-		selected = -1;
+		nav.reset();
 		chunks = undefined;
-		navMode = null;
 		step = 'UPLOAD';
 		isConversationReady = false;
 		messages = [];
@@ -264,8 +259,6 @@ const handleBackToUpload = () => {
 		senderCounts = {};
 		me = null;
 		currentChatId = null;
-		searchQuery = '';
-		jumpToIndex = null;
 		starredMessageIds.clear();
 		if (page.state.panel) history.back();
 		loadSavedChats(); // Refresh on back
@@ -329,10 +322,7 @@ const handleLoadSavedChat = async (id: string) => {
 		fileName = metadata.fileName;
 		me = metadata.me;
 		currentChatId = id;
-		selected = -1;
-		navMode = null;
-		searchQuery = '';
-		jumpToIndex = null;
+		nav.reset();
 		if (page.state.panel) history.back();
 
 		starredMessageIds.clear();
@@ -426,26 +416,27 @@ const handleToggleStarMessage = (messageId: number) => {
 	}
 };
 
-let navMode = $state<'search' | 'starred' | null>(null);
-let selected = $state(-1);
-const matches = $derived(findSearchMatches(visible, searchQuery));
+const matches = $derived(findSearchMatches(visible, nav.query));
 const starredMessages = $derived(
 	findStarredMessages(visible, starredMessageIds),
 );
 const results = $derived(
-	navMode === 'search' ? matches : navMode === 'starred' ? starredMessages : [],
+	nav.mode === 'search'
+		? matches
+		: nav.mode === 'starred'
+			? starredMessages
+			: [],
 );
-let prev = $derived(results.findLast((r) => r.index < selected));
-let next = $derived(results.find((r) => r.index > selected));
-let position = $derived(results.findIndex((r) => r.index === selected));
+const { prev, next, position } = $derived(
+	resultPosition(results, nav.selected),
+);
 $effect(() => {
 	const reader = chunks;
 	if (reader && step === 'READER') return reader.prefetch();
 });
-const handleJumpToMessage = (index: number) => {
-	selected = index;
+const handleJumpToMessage = (index: number, mode?: 'search' | 'starred') => {
+	nav.jump(index, mode);
 	void chunks?.load([Math.floor(index / DB_CHUNK_SIZE)]);
-	jumpToIndex = { index };
 	// On mobile, close search sidebar after jumping to keep things uncluttered
 	if (window.innerWidth < 768) {
 		if (page.state.panel) history.back();
@@ -549,8 +540,8 @@ const handleJumpToMessage = (index: number) => {
 					<VirtualMessageList
 						messages={visible}
 						me={me}
-						searchQuery={searchQuery}
-						jumpToIndex={jumpToIndex}
+						searchQuery={nav.query}
+						jumpToIndex={nav.target}
 						onLoad={(index)=>void chunks?.load([Math.floor(index/DB_CHUNK_SIZE)])}
 						starredMessageIds={starredMessageIds}
 						onToggleStarMessage={handleToggleStarMessage}
@@ -564,16 +555,12 @@ const handleJumpToMessage = (index: number) => {
 						>
 							<SearchPanel
 								{matches}
-								activeIndex={selected}
+								activeIndex={nav.selected}
 								isLoadingHistory={Boolean(chunks && chunks.pending)}
 								historyFailed={Boolean(chunks?.failed)}
-								searchQuery={searchQuery}
-								onSearchQueryChange={(query) => {
-									searchQuery = query;
-if(query.trim().length>=MIN_SEARCH_LENGTH)navMode='search';
-else if(navMode==='search')navMode=null;
-								}}
-								onSelectMatch={(i)=>{navMode='search';handleJumpToMessage(i)}}
+								searchQuery={nav.query}
+								onSearchQueryChange={(query) => nav.search(query)}
+								onSelectMatch={(i) => handleJumpToMessage(i, 'search')}
 								onClose={() => {
 									if(isSearchOpen)history.back();
 								}}
@@ -589,10 +576,10 @@ else if(navMode==='search')navMode=null;
 						>
 							<StarredPanel
 								{starredMessages}
-								activeIndex={selected}
+								activeIndex={nav.selected}
 								isLoadingHistory={Boolean(chunks && chunks.pending)}
 								totalStarredCount={starredMessageIds.size}
-								onSelectMessage={(i)=>{navMode='starred';handleJumpToMessage(i)}}
+								onSelectMessage={(i) => handleJumpToMessage(i, 'starred')}
 								onClose={() => {
 									if(isStarredOpen)history.back();
 								}}
@@ -609,7 +596,7 @@ else if(navMode==='search')navMode=null;
 					</div>
 				{/if}
 			</div>
-			{#if navMode && results.length && !page.state.panel}
+			{#if nav.mode && results.length && !page.state.panel}
 				<nav
 					class="shrink-0 border-t border-border-base bg-surface px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] flex items-center gap-1 font-sans z-30"
 					aria-label="Result navigation"
@@ -618,15 +605,15 @@ else if(navMode==='search')navMode=null;
 						type="button"
 						class="flex-1 min-w-0 min-h-[40px] flex items-center gap-2 px-2 rounded-lg hover:bg-surface-active active:bg-surface-active transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring-brand text-left touch-manipulation"
 						title="Show all results"
-						onclick={() => navMode && togglePanel(navMode)}
+						onclick={() => nav.mode && togglePanel(nav.mode)}
 					>
-						{#if navMode === 'starred'}
+						{#if nav.mode === 'starred'}
 							<Star class="w-4 h-4 shrink-0 text-text-star fill-star" />
 						{:else}
 							<Search class="w-4 h-4 shrink-0 text-text-tertiary" />
 						{/if}
 						<span class="text-sm font-medium text-text-primary truncate">
-							{navMode === 'search' ? `"${searchQuery}"` : 'Starred'}
+							{nav.mode === 'search' ? `"${nav.query}"` : 'Starred'}
 						</span>
 						<span class="ml-auto pl-1 text-xs font-mono text-text-muted shrink-0">
 							{position >= 0
@@ -655,11 +642,8 @@ else if(navMode==='search')navMode=null;
 					<button
 						type="button"
 						class="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-text-tertiary hover:bg-surface-active hover:text-text-primary active:bg-surface-active disabled:opacity-35 disabled:pointer-events-none transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring-brand touch-manipulation"
-						onclick={() => {
-							if (navMode === 'search') searchQuery = '';
-							navMode = null;
-						}}
-						aria-label={navMode === 'search'
+						onclick={() => nav.stop()}
+						aria-label={nav.mode === 'search'
 							? 'Clear search'
 							: 'Stop browsing starred'}
 					>
