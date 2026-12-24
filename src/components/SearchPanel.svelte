@@ -18,6 +18,7 @@ interface Props {
 	matches: SearchMatch[];
 	activeIndex: number;
 	isLoadingHistory: boolean;
+	historyFailed: boolean;
 	onSelectMatch: (index: number) => void;
 	onClose: () => void;
 	searchQuery: string;
@@ -28,6 +29,7 @@ let {
 	matches,
 	activeIndex,
 	isLoadingHistory,
+	historyFailed,
 	onSelectMatch,
 	onClose,
 	searchQuery,
@@ -106,17 +108,22 @@ const clearSearch = () => {
 	inputRef?.focus();
 };
 
-const searchStatus = $derived(
-	searchQuery.trim().length < MIN_SEARCH_LENGTH
-		? ''
-		: `${
-				matches.length === 0
-					? isLoadingHistory
-						? `No matches for "${searchQuery}" yet`
-						: `No results for "${searchQuery}"`
-					: `${matches.length} ${matches.length === 1 ? 'match' : 'matches'}`
-			}${isLoadingHistory ? '. Still loading messages, results may be incomplete.' : ''}`,
+const historyNotice = $derived(
+	historyFailed
+		? 'Some messages could not be read. Search results are incomplete.'
+		: isLoadingHistory
+			? 'Still loading messages. Results may be incomplete.'
+			: '',
 );
+const searchStatus = $derived.by(() => {
+	if (searchQuery.trim().length < MIN_SEARCH_LENGTH) return '';
+	const count = matches.length;
+	if (!count && !historyNotice) return `No results for "${searchQuery}".`;
+	const summary = count
+		? `${count} ${count === 1 ? 'match' : 'matches'}.`
+		: `No matches for "${searchQuery}" in loaded messages.`;
+	return `${summary} ${historyNotice}`.trim();
+});
 
 // For highlighting matched queries in Svelte template
 const searchRegex = $derived(
@@ -193,10 +200,12 @@ $effect(() => {
 		bind:this={container}
 		class="flex-1 overflow-y-auto overscroll-contain scrollbar-thin"
 	>
-		{#if isLoadingHistory}
+		{#if historyNotice}
 			<div class="px-4 py-2 flex items-center gap-2 bg-surface-hover border-b border-border-subtle text-[11px] font-sans text-text-tertiary">
-				<Loader2 class="w-3.5 h-3.5 animate-spin shrink-0" />
-				<span>Still loading messages. Results may be incomplete.</span>
+				{#if isLoadingHistory}
+					<Loader2 class="w-3.5 h-3.5 animate-spin shrink-0" />
+				{/if}
+				<span>{historyNotice}</span>
 			</div>
 		{/if}
 		{#if searchQuery.trim().length < MIN_SEARCH_LENGTH}
@@ -218,9 +227,15 @@ $effect(() => {
 		{:else if matches.length === 0}
 			<div class="p-8 text-center text-text-muted">
 				<X class="w-10 h-10 mx-auto mb-3 text-icon-muted" />
-				<p class="font-sans text-sm font-medium">No results found</p>
+				<p class="font-sans text-sm font-medium">
+					{historyFailed ? 'No matches in loaded messages' : 'No results found'}
+				</p>
 				<p class="font-sans text-xs mt-1">
-					No messages match "{searchQuery}" in this chat.
+					{#if historyFailed}
+						Messages that could not be read may still match "{searchQuery}".
+					{:else}
+						No messages match "{searchQuery}" in this chat.
+					{/if}
 				</p>
 			</div>
 		{:else}

@@ -594,7 +594,12 @@ const handleJumpToMessage = (index: number) => {
 					Some messages could not be read. Reload the page and reopen this chat.
 				</p>
 			{/if}
-<!-- Chat Area Content Workspace -->
+			{#if chunks?.pending}
+				<p role="status" class="bg-surface-hover text-text-secondary text-sm px-4 py-2">
+					Loading message history…
+				</p>
+			{/if}
+			<!-- Chat Area Content Workspace -->
 			<div class="flex-1 flex flex-row overflow-hidden relative justify-center items-stretch">
 				{#if isConversationReady}
 					<!-- Main Scrolling Viewer -->
@@ -618,6 +623,7 @@ const handleJumpToMessage = (index: number) => {
 								{matches}
 								activeIndex={selected}
 								isLoadingHistory={Boolean(chunks && chunks.pending)}
+								historyFailed={Boolean(chunks?.failed)}
 								searchQuery={searchQuery}
 								onSearchQueryChange={(query) => {
 									searchQuery = query;
