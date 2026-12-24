@@ -7,7 +7,7 @@ A private, local-first web application to read, search, and analyze your exporte
 ## ✨ Features
 
 - 🔒 **100% Private & Secure**: All chat parsing and storage happens entirely in your browser using IndexedDB. No servers, no network requests, and your data never leaves your device.
-- ⚡ **Large Chat Support**: Efficiently handles files with hundreds of thousands of messages using a virtualized message list (`@tanstack/react-virtual`).
+- ⚡ **Large Chat Support**: Efficiently handles files with hundreds of thousands of messages using a virtualized message list (`@tanstack/svelte-virtual`).
 - 🔍 **Powerful Search & Navigation**: Live search with highlighted keywords, jump to any date, and step through results with a docked previous/next bar, so you never lose your place.
 - ⭐ **Starred Messages**: Star important messages to keep them bookmarked locally, then browse them with the same previous/next bar.
 - 📱 **Mobile-Friendly**: Touch-sized controls, full-screen panels that close with the system Back button, and a side-by-side layout on tablets and desktops.
@@ -22,20 +22,19 @@ Use the download icon next to a saved chat to back up its messages, name, select
 
 ## 🛠️ Tech Stack
 
-- **Framework**: React 19 + TypeScript
-- **Bundler**: Vite 6
+- **Framework**: Svelte 5 + SvelteKit 3, prerendered with adapter-static
+- **Bundler**: Vite 8 + TypeScript 7.1
 - **Styling**: Tailwind CSS v4
-- **State Management**: Zustand
-- **Caching & Querying**: TanStack Query v5 (React Query)
+- **Reader state**: Svelte runes and batched IndexedDB reads
 - **Database**: IndexedDB (using `idb` wrapper)
-- **Animations**: Motion (Framer Motion)
+- **Animations**: Svelte transitions
 - **Formatting & Linting**: Biome
 
 ## 🚀 Getting Started
 
 ### Prerequisites
 
-You need [Bun](https://bun.sh) installed.
+Use Node.js 22.17+ (or Node.js 24 LTS) and the Bun version specified in package.json.
 
 ### Installation
 
@@ -53,12 +52,12 @@ bun run dev
 
 ### Quality Assurance
 
-Run typechecking, linting, and formatting checks:
+Run typechecking, linting, formatting checks, and tests:
 
 ```bash
 bun run typecheck
-bun run lint
-bun run format
+bun run check
+bun test
 ```
 
 ### Production Build
