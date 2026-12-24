@@ -28,7 +28,7 @@
 		"svelte": "5.63.0"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.5.3",
+		"@biomejs/biome": "2.6.12",
 		"@navarchus/cf-headers": "^0.3.0",
 		"@sveltejs/adapter-static": "4.0.2",
 		"@sveltejs/kit": "3.7.0",
