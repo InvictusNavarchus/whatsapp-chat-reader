@@ -51,11 +51,12 @@ onMount(() => {
 });
 
 const pageSize = 200;
-function pageForIndex(list: SearchMatch[], index: number) {
-	if (index < 0) return 0;
-	const pos = list.findIndex((item) => item.index === index);
-	return pos < 0 ? 0 : Math.floor(pos / pageSize) * pageSize;
-}
+// Earlier chunks can move the selected message within or across result pages.
+const activePosition = $derived(
+	activeIndex < 0
+		? -1
+		: matches.findIndex((item) => item.index === activeIndex),
+);
 
 let manualStart = $state<number | null>(null);
 let prevQuery: string | undefined;
@@ -70,7 +71,9 @@ $effect(() => {
 	}
 });
 
-const autoStart = $derived(pageForIndex(matches, activeIndex));
+const autoStart = $derived(
+	activePosition < 0 ? 0 : Math.floor(activePosition / pageSize) * pageSize,
+);
 const start = $derived(manualStart ?? autoStart);
 const maxStart = $derived(
 	matches.length === 0
@@ -132,8 +135,7 @@ const searchRegex = $derived(
 let container = $state<HTMLDivElement>();
 $effect(() => {
 	const panel = container;
-	const index = activeIndex;
-	if (!panel || index < 0) return;
+	if (!panel || manualStart !== null || activePosition < 0) return;
 	const frame = requestAnimationFrame(() => {
 		const item = panel.querySelector<HTMLElement>('[data-active="true"]');
 		if (item) centerInScrollContainer(panel, item);
