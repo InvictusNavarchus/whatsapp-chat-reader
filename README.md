@@ -18,7 +18,7 @@ A private, local-first web application to read, search, and analyze your exporte
 
 Open the site online once and wait for **Ready to use offline** on the upload screen. **An update is ready** also means the current version is available offline. You can then close and reopen the reader, import new local files, search, star messages and back up or restore chats without a connection. The browser downloads app files and checks for updates when online. External links still need a connection.
 
-Installation is optional. Use your browser’s install action or **Add to Home Screen**. Open the installed app online and check its offline status before disconnecting. Browsers may give the installed app separate storage, so keep exports or backups handy.
+Installation is optional. When your browser offers installation, tap **Install app** beside the offline status and confirm in the browser. If the button is missing, use your browser’s install action or **Add to Home Screen**. Open the installed app online and check its offline status before disconnecting. Browsers may give the installed app separate storage, so keep exports or backups handy.
 
 Updates download in the background. Choose **Update now** on the upload screen to reload when convenient, or close all reader windows and reopen. A failed download leaves the previous version in place. Clearing site data removes both the offline copy and saved chats.
 
