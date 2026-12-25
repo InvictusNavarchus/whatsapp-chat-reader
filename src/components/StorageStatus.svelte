@@ -1,7 +1,7 @@
 <script lang="ts">
 import { onMount } from 'svelte';
-
 import { protection } from '../utils/storage-protection';
+import OfflineStatus from './OfflineStatus.svelte';
 
 function size(bytes: number) {
 	return bytes >= 2 ** 30
@@ -66,4 +66,5 @@ $effect(() => {
 					Protect saved chats
 				</button>
 			{/if}
+			<OfflineStatus />
 		</section>

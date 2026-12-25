@@ -5,6 +5,7 @@
 		}
 	],
 	"extends": "$app/tsconfig",
+	"exclude": ["src/service-worker"],
 	"include": ["src", "tests", "scripts", "vite.config.ts"],
 	"compilerOptions": {
 		"strict": true,
