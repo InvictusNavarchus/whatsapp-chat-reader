@@ -1,4 +1,4 @@
-import { expect, mock, test } from 'bun:test';
+import { beforeEach, expect, mock, test } from 'bun:test';
 
 const listeners = {};
 const origin = 'https://reader.example';
@@ -13,7 +13,14 @@ const worker = {
 	caches: {
 		open: mock(),
 		match: mock(),
-		keys: async () => ['wa-reader-old', 'wa-reader-current', 'unrelated'],
+		keys: async () => [
+			'wa-reader-old',
+			'wa-reader-previous',
+			'wa-reader-skipped',
+			'wa-reader-current',
+			'unrelated',
+			'wa-reader-installing',
+		],
 		delete: mock(),
 	},
 };
@@ -27,6 +34,10 @@ mock.module('$app/manifest', () => ({
 }));
 // Resolve at runtime so the DOM typechecker does not load the WebWorker entry.
 await import(new URL('../src/service-worker/index.ts', import.meta.url).href);
+
+beforeEach(() => {
+	worker.caches.delete.mockClear();
+});
 
 function dispatch(type, data = {}) {
 	let work;
@@ -69,7 +80,7 @@ test('only app assets and the home page use the release cache', async () => {
 	});
 });
 
-test('another reader tab prevents immediate activation and only obsolete app caches are removed', async () => {
+test('another reader tab prevents immediate activation', async () => {
 	const source = { id: 'home', postMessage: mock() };
 	const apply = () => dispatch('message', { data: 'apply-update', source });
 	worker.clients.matchAll.mockResolvedValue([source, { id: 'reader' }]);
@@ -79,6 +90,46 @@ test('another reader tab prevents immediate activation and only obsolete app cac
 	worker.clients.matchAll.mockResolvedValue([source]);
 	await apply();
 	expect(worker.skipWaiting).toHaveBeenCalledTimes(1);
+});
+
+test('activation keeps the last active release across skipped builds and limits fallback to hashed assets', async () => {
+	const marker = '/.wa-reader-previous';
+	const parser = '/_app/immutable/workers/old-parser.js';
+	const entries = new Map([
+		['wa-reader-old', new Map([[marker, '']])],
+		[
+			'wa-reader-previous',
+			new Map([
+				[marker, 'wa-reader-old'],
+				[parser, 'old parser'],
+				['/', 'old page'],
+			]),
+		],
+		['wa-reader-current', new Map([['/', 'new page']])],
+	]);
+	worker.caches.match.mockImplementation(async (path, { cacheName }) => {
+		const body = entries.get(cacheName)?.get(path);
+		if (body !== undefined) return new Response(body);
+	});
+	worker.caches.open.mockImplementation(async (name) => ({
+		put: async (key, response) =>
+			entries.get(name).set(key, await response.text()),
+	}));
 	await dispatch('activate');
-	expect(worker.caches.delete.mock.calls).toEqual([['wa-reader-old']]);
+	expect(worker.caches.delete.mock.calls).toEqual([
+		['wa-reader-skipped'],
+		['wa-reader-old'],
+	]);
+	const read = async (path) => {
+		let response;
+		listeners.fetch({
+			request: new Request(new URL(path, origin)),
+			respondWith: (result) => {
+				response = result;
+			},
+		});
+		return (await response).text();
+	};
+	expect(await read(parser)).toBe('old parser');
+	expect(await read('/')).toBe('new page');
 });
