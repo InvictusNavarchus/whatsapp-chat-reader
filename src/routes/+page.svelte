@@ -136,15 +136,13 @@ const handleIdentitySelected = (name: string | null) => {
 };
 
 const handleBackToUpload = () => {
-	if (window.confirm('Are you sure you want to unload the current chat log?')) {
-		loader.cancel();
-		nav.reset();
-		activeChat = null;
-		step = 'UPLOAD';
-		isConversationReady = false;
-		if (page.state.panel) history.back();
-		loadSavedChats(); // Refresh on back
-	}
+	loader.cancel();
+	nav.reset();
+	activeChat = null;
+	step = 'UPLOAD';
+	isConversationReady = false;
+	if (page.state.panel) history.back();
+	loadSavedChats(); // Refresh on back
 };
 
 const handleDeleteSavedChat = async (id: string) => {
