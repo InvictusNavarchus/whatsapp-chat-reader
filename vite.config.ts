@@ -43,6 +43,7 @@ export default defineConfig({
 		sveltekit({
 			adapter: adapter({ pages: 'dist', assets: 'dist' }),
 			files: { assets: 'public' },
+			serviceWorker: { register: false },
 		}),
 	],
 });
