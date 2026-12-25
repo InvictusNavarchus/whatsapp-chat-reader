@@ -29,7 +29,7 @@ export interface LoadedChat extends ParsedChat {
 
 interface Callbacks {
 	onProgress: (progress: number) => void;
-	onOpen: (chat: LoadedChat, imported: boolean) => void;
+	onOpen: (chat: LoadedChat, source: 'file' | 'sample' | 'saved') => void;
 	onError: (message: string) => void;
 }
 
@@ -65,7 +65,11 @@ export function createChatLoader(
 		return sequence;
 	}
 
-	function upload(text: string, fileName: string) {
+	function upload(
+		text: string,
+		fileName: string,
+		source: 'file' | 'sample' = 'file',
+	) {
 		const seq = start();
 		const parser = services.createWorker();
 		worker = parser;
@@ -120,7 +124,7 @@ export function createChatLoader(
 						senderCounts,
 						me: null,
 					},
-					true,
+					source,
 				);
 		};
 		parser.postMessage({ text });
@@ -168,7 +172,7 @@ export function createChatLoader(
 			onError('Failed to load saved chat.');
 			return;
 		}
-		if (seq === sequence) onOpen(chat, false);
+		if (seq === sequence) onOpen(chat, 'saved');
 	}
 
 	return { upload, restore, cancel };

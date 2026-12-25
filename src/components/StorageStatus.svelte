@@ -1,6 +1,8 @@
 <script lang="ts">
 import { onMount } from 'svelte';
 
+import { protection } from '../utils/storage-protection';
+
 function size(bytes: number) {
 	return bytes >= 2 ** 30
 		? `${(bytes / 2 ** 30).toFixed(1)} GiB`
@@ -10,19 +12,11 @@ function size(bytes: number) {
 }
 
 let { chatCount }: { chatCount: number } = $props();
-let persistent = $state<boolean>(),
-	usage = $state('Estimate unavailable'),
-	requesting = $state(false),
-	notice = $state('');
+let usage = $state('Estimate unavailable');
 let storage = $state<StorageManager>();
 onMount(() => {
 	storage = navigator.storage;
-	storage
-		?.persisted?.()
-		.then((value) => {
-			persistent = value;
-		})
-		.catch(() => {});
+	void protection.check();
 });
 // A save or deletion changes the site-wide estimate.
 
@@ -42,22 +36,6 @@ $effect(() => {
 		active = false;
 	};
 });
-
-async function request() {
-	requesting = true;
-	try {
-		const granted = await navigator.storage.persist();
-		persistent = granted;
-		notice = granted
-			? ''
-			: 'Your browser declined. Keep a separate copy of important chats.';
-	} catch {
-		notice =
-			'Couldn’t request persistent storage. Check your browser settings.';
-	} finally {
-		requesting = false;
-	}
-}
 </script>
 <section class="mt-6 w-full rounded-2xl border border-border-base bg-surface p-4 text-sm text-text-secondary">
 			<div class="flex flex-wrap items-center justify-between gap-2">
@@ -65,21 +43,27 @@ async function request() {
 				<span class="text-xs">{usage}</span>
 			</div>
 			<p aria-live="polite" class="mt-2">
-				{persistent
-					? 'Persistent storage enabled. Clearing site data still removes chats.'
-					: persistent === false
-						? 'Best effort. Your browser may remove chats to free up space.'
-						: 'Persistence status unavailable.'}
+				{#if $protection === 'protected'}
+					Your chats are protected when space runs low. Clearing site data still removes them.
+				{:else if $protection === 'checking'}
+					Checking storage protection…
+				{:else if chatCount}
+					{#if $protection === 'denied'}Your browser declined the request.
+					{:else if $protection === 'error'}Couldn’t request storage protection.
+					{:else if $protection === 'unknown'}Storage protection status unavailable.
+					{/if}
+					Your browser may remove saved chats to free up space. Keep a backup of important chats.
+				{:else}
+					Chats are saved in this browser on this device.
+				{/if}
 			</p>
-			{#if !persistent && typeof storage?.persist === 'function'}
+			{#if chatCount && $protection !== 'protected' && $protection !== 'checking' && typeof storage?.persist === 'function'}
 				<button
 					type="button"
 					class="min-h-11 font-medium text-text-brand underline"
-					disabled={requesting}
-					onclick={request}
+					onclick={() => void protection.check('retry')}
 				>
-					{requesting ? 'Requesting…' : 'Request persistent storage'}
+					Protect saved chats
 				</button>
 			{/if}
-{#if !persistent && notice}<p role="status">{notice}</p>{/if}
 		</section>

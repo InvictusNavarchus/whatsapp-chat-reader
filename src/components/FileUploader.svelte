@@ -9,7 +9,11 @@ import StorageStatus from './StorageStatus.svelte';
 
 interface Props {
 	onRestore: () => void;
-	onChatLoaded: (text: string, fileName: string) => void;
+	onChatLoaded: (
+		text: string,
+		fileName: string,
+		source?: 'file' | 'sample',
+	) => void;
 	savedStatus: 'pending' | 'success' | 'error';
 	savedChats: ChatMetadata[];
 	onLoadSavedChat: (id: string) => void;
@@ -99,7 +103,7 @@ const onFileSelect = (e: Event) => {
 
 const loadDemo = () => {
 	cancelActiveRead();
-	onChatLoaded(SAMPLE_CHAT, 'Weekend Plans (Sample Chat).txt');
+	onChatLoaded(SAMPLE_CHAT, 'Weekend Plans (Sample Chat).txt', 'sample');
 };
 
 const openSavedChat = (id: string) => {

@@ -33,6 +33,8 @@ import {
 } from '../utils/reader-navigation';
 import { findSearchMatches, findStarredMessages } from '../utils/search';
 
+import { protection } from '../utils/storage-protection';
+
 type AppStep = 'UPLOAD' | 'SELECT_IDENTITY' | 'READER';
 
 type ActiveChat = Omit<LoadedChat, 'starredMessageIds'> & {
@@ -101,7 +103,7 @@ const loader = createChatLoader({
 		parseProgress = null;
 		alert(message);
 	},
-	onOpen(chat, imported) {
+	onOpen(chat, source) {
 		nav.reset();
 		if (page.state.panel) history.back();
 		activeChat = {
@@ -109,7 +111,8 @@ const loader = createChatLoader({
 			starredMessageIds: new SvelteSet(chat.starredMessageIds),
 		};
 		parseProgress = null;
-		if (imported) loadSavedChats();
+		if (source === 'file') void protection.check('automatic');
+		if (source !== 'saved') loadSavedChats();
 
 		isConversationReady = false;
 		step = !chat.me && chat.participants.length ? 'SELECT_IDENTITY' : 'READER';
@@ -233,7 +236,10 @@ const handleJumpToMessage = (index: number, mode?: 'search' | 'starred') => {
 			class="flex-1 flex flex-col justify-center py-6"
 		>
 			<FileUploader
-				onRestore={loadSavedChats}
+				onRestore={() => {
+					void protection.check('automatic');
+					loadSavedChats();
+				}}
 				onChatLoaded={loader.upload}
 				savedStatus={savedStatus}
 				savedChats={savedChats}

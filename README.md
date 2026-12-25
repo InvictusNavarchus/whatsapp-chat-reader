@@ -16,7 +16,7 @@ A private, local-first web application to read, search, and analyze your exporte
 
 ## Browser storage
 
-Chats stay in the current browser profile on this site. The upload screen estimates storage use for the whole site. Choose **Request persistent storage** where available to protect chats from automatic removal under storage pressure. The browser can decline. Clearing site data still deletes chats, so keep your original exports.
+Chats stay in the current browser profile on this site. The upload screen estimates storage use for the whole site. After the first successful file import or backup restore, the app asks the browser once to protect saved chats when space runs low. The browser may prompt you or decline. Choose **Protect saved chats** to retry where available. Opening the sample or a saved chat never triggers a request. Clearing site data still deletes chats, so keep your original exports.
 
 Use the download icon next to a saved chat to back up its messages, name, selected identity and stars. Keep the **unencrypted JSON file** private. Choose **Restore chat from backup** to add a new copy without overwriting existing chats. Repeated restores create duplicates. Large chats need enough memory to process one full chat at a time.
 
