@@ -2,6 +2,7 @@
 import { AlertCircle, BookOpen, FileText, Upload } from '@lucide/svelte';
 import { onDestroy } from 'svelte';
 import type { ChatMetadata } from '../utils/db';
+import { offline } from '../utils/offline-updates';
 import { SAMPLE_CHAT } from '../utils/sampleChat';
 import Backup from './Backup.svelte';
 import SavedChatList from './SavedChatList.svelte';
@@ -57,6 +58,7 @@ const handleFile = (file: File) => {
 	reader.onload = (e) => {
 		if (activeReader !== reader) return;
 		activeReader = null;
+		if ($offline.applying) return;
 		const text = e.target?.result as string;
 		if (!text || text.trim().length === 0) {
 			error = 'The selected file is empty.';
@@ -112,8 +114,10 @@ const openSavedChat = (id: string) => {
 };
 </script>
 
+{#if $offline.applying}<span role="status" class="sr-only">Updating Chat Reader…</span>{/if}
 <div
 	id="file-uploader-container"
+	inert={$offline.applying}
 	class="w-full max-w-2xl mx-auto px-4 py-8 md:py-16 flex flex-col items-center"
 >
 	<div class="text-center mb-8">
