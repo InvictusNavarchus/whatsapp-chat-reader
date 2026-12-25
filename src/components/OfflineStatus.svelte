@@ -1,8 +1,8 @@
 <script lang="ts">
 import { onMount } from 'svelte';
 import { dev } from '$app/env';
+import { offlineStatus, setupFailed } from '../utils/offline-status';
 
-const failed = 'Offline setup failed. Reload while online to retry.';
 let status = $state('Preparing offline access…');
 let update = $state.raw<ServiceWorker>();
 let applying = $state(false);
@@ -22,9 +22,7 @@ onMount(() => {
 		update = registration.active
 			? (registration.waiting ?? undefined)
 			: undefined;
-		if (update) status = 'An update is ready.';
-		else if (registration.active) status = 'Ready to use offline';
-		else if (!registration.installing) status = failed;
+		status = offlineStatus(registration);
 	}
 
 	async function register() {
@@ -34,11 +32,11 @@ onMount(() => {
 			: await workers.register('/service-worker.js');
 		if (signal.aborted) return;
 		const watch = () => {
-			registration.installing?.addEventListener(
-				'statechange',
-				() => refresh(registration),
-				{ signal },
-			);
+			const worker =
+				registration.installing ?? registration.waiting ?? registration.active;
+			worker?.addEventListener('statechange', () => refresh(registration), {
+				signal,
+			});
 			refresh(registration);
 		};
 		registration.addEventListener('updatefound', watch, { signal });
@@ -58,7 +56,6 @@ onMount(() => {
 		'controllerchange',
 		() => {
 			if (applying) location.reload();
-			else status = 'Ready to use offline';
 		},
 		{ signal },
 	);
@@ -73,7 +70,7 @@ onMount(() => {
 		{ signal },
 	);
 	register().catch(() => {
-		status = workers.controller ? 'Ready to use offline' : failed;
+		status = workers.controller ? 'Ready to use offline' : setupFailed;
 	});
 	return () => controller.abort();
 });
