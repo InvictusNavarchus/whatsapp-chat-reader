@@ -40,7 +40,7 @@ In Chromium, the SvelteKit reader reopened a 100,000-message chat saved by the R
 - **Content Security Policy:** the build sends `default-src 'self'`, which blocks inline scripts, and SvelteKit starts the app with one. Allow it by hash in the header; a page-level policy cannot loosen the header. Test the production build, not just dev.
 - **Analytics:** that same policy should also block the current Statcounter script. Check the live site, then fix or remove it.
 - **Saved chats:** keep the same site address, database name and record format, or users lose access to their chats.
-- **Deployment:** the output folder, `wrangler.jsonc` and `cfHeaders` must agree. Confirm `_headers` ends up in the deployed files.
+- **Deployment:** the static adapter, `scripts/headers.ts` and both `cf` deploy commands must use `dist`. Confirm `_headers` ends up in the deployed files.
 - **Regressions:** the jump and scroll code holds many past fixes, so port its comments and reasoning too.
 
 ## Out of scope

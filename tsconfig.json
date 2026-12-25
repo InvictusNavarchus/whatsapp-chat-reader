@@ -6,7 +6,13 @@
 	],
 	"extends": "$app/tsconfig",
 	"exclude": ["src/service-worker"],
-	"include": ["src", "tests", "scripts", "vite.config.ts"],
+	"include": [
+		"src",
+		"tests",
+		"scripts",
+		"vite.config.ts",
+		"cloudflare.config.ts"
+	],
 	"compilerOptions": {
 		"strict": true,
 		"skipLibCheck": true,

@@ -7,7 +7,8 @@ coverage/
 .env*
 !.env.example
 
-# wrangler files
+# Cloudflare
+.cloudflare/
 .wrangler
 .dev.vars*
 !.dev.vars.example

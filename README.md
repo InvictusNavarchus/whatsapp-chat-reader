@@ -76,6 +76,10 @@ Build the application for production:
 bun run build
 ```
 
+The build writes the static site and its security headers to `dist`. Use `bun run preview` for a local Vite preview. Check Cloudflare's `_headers` rules on a deployed version.
+
+Cloudflare Workers Builds runs `bun run build` before each deployment. For a manual release, run it first too. Then use `bun run deploy:preview` to upload a version without changing production traffic, or `bun run deploy` to publish to production. Both commands use the existing `dist` directory and `cloudflare.config.ts`.
+
 The service worker runs in production builds on HTTPS or localhost. To check a release, use a clean browser profile, wait for offline readiness, close the browser, disconnect and relaunch. Import a new export before opening any saved chat to verify the parser worker was cached. Check search, stars and backup restoration, then reconnect and check the next release with two tabs open.
 
 The upload screen footer shows the commit embedded in the build. Its short hash links to the full commit on GitHub, and the commit date appears when Git metadata is available. Local builds with uncommitted changes are marked `Local changes`.
